@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Phone, Search } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { SITE, telUrl, whatsappUrl } from "@/lib/constants";
@@ -24,30 +23,10 @@ const floatBtnLg =
   "h-14 max-w-14 hover:max-w-[280px] focus-visible:max-w-[280px]";
 
 export function FloatingWidgets() {
-  const [footerVisible, setFooterVisible] = useState(false);
-
-  useEffect(() => {
-    const footer = document.getElementById("site-footer");
-    if (!footer) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setFooterVisible(Boolean(entry?.isIntersecting)),
-      { root: null, threshold: 0.05, rootMargin: "0px 0px -48px 0px" },
-    );
-    observer.observe(footer);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <>
-      {/* Mobile: sticky bottom action bar — hide when footer is on screen so links stay clickable */}
-      <div
-        className={`float-in fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-cream/95 px-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-sm transition duration-200 md:hidden ${
-          footerVisible
-            ? "pointer-events-none translate-y-full opacity-0"
-            : "translate-y-0 opacity-100"
-        }`}
-      >
+      {/* Mobile: sticky bottom action bar — always visible, including over footer */}
+      <div className="float-in fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-cream/95 px-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-sm md:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-3 gap-2">
           <a
             href={telUrl()}
@@ -80,13 +59,7 @@ export function FloatingWidgets() {
       </div>
 
       {/* Desktop: call sits on the left, same size as WhatsApp */}
-      <div
-        className={`float-in fixed bottom-4 left-5 z-40 hidden transition duration-200 md:block ${
-          footerVisible
-            ? "pointer-events-none translate-y-3 opacity-0"
-            : "translate-y-0 opacity-100"
-        }`}
-      >
+      <div className="float-in fixed bottom-4 left-5 z-40 hidden md:block">
         <a
           href={telUrl()}
           className={`${floatBtn} ${floatBtnLg} border border-call-border bg-call text-call-border hover:border-call-hover hover:bg-call-hover hover:text-white [&_svg]:text-call-border hover:[&_svg]:text-white`}
@@ -102,13 +75,7 @@ export function FloatingWidgets() {
       </div>
 
       {/* Desktop / tablet: floating expand-on-hover buttons */}
-      <div
-        className={`float-in fixed right-5 bottom-4 z-40 hidden flex-col items-end gap-2.5 transition duration-200 md:flex ${
-          footerVisible
-            ? "pointer-events-none translate-y-3 opacity-0"
-            : "translate-y-0 opacity-100"
-        }`}
-      >
+      <div className="float-in fixed right-5 bottom-4 z-40 hidden flex-col items-end gap-2.5 md:flex">
         <a
           href={findPackageHref}
           onClick={onFindPackageClick}

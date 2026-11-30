@@ -25,7 +25,7 @@ export function Footer() {
   return (
     <footer
       id="site-footer"
-      className="relative z-20 border-t border-border bg-[#faf6ef] pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-0"
+      className="relative z-20 border-t border-border bg-[#faf6ef] pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0"
     >
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-12 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-0">

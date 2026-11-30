@@ -4,8 +4,10 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-const MIN_VISIBLE_MS = 200;
-const FADE_MS = 450;
+const MIN_VISIBLE_MS = 150;
+const FADE_MS = 350;
+/** Never block on full window.load / large images — hard cap for first paint. */
+const MAX_BOOT_MS = 800;
 
 export const SITE_LOADER_EVENT = "haram:show-site-loader";
 
@@ -18,6 +20,7 @@ export function showSiteLoader() {
 /**
  * Full-screen reload / first-paint loader with the Haram Travel logo.
  * Also reappears when `showSiteLoader()` is called (e.g. Inquire & Book Now).
+ * Boot dismiss uses DOMContentLoaded / max timeout — not window.load.
  */
 export function SiteLoader() {
   const pathname = usePathname();
@@ -28,15 +31,19 @@ export function SiteLoader() {
   const pathnameRef = useRef(pathname);
   const fadeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const removeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const maxTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const visibleRef = useRef(true);
+  const finishedBoot = useRef(false);
 
   visibleRef.current = visible;
 
   function clearTimers() {
     if (fadeTimer.current) clearTimeout(fadeTimer.current);
     if (removeTimer.current) clearTimeout(removeTimer.current);
+    if (maxTimer.current) clearTimeout(maxTimer.current);
     fadeTimer.current = undefined;
     removeTimer.current = undefined;
+    maxTimer.current = undefined;
   }
 
   function dismiss() {
@@ -51,23 +58,29 @@ export function SiteLoader() {
     }, remaining);
   }
 
-  // First paint / hard refresh
+  // First paint / hard refresh — do not wait for window.load (hero images).
   useEffect(() => {
     mode.current = "boot";
     startedAt.current = Date.now();
+    finishedBoot.current = false;
 
     function finish() {
+      if (finishedBoot.current) return;
+      finishedBoot.current = true;
       dismiss();
     }
 
-    if (document.readyState === "complete") {
-      finish();
+    if (document.readyState === "interactive" || document.readyState === "complete") {
+      // Yield so first paint can happen, then dismiss quickly.
+      requestAnimationFrame(() => requestAnimationFrame(finish));
     } else {
-      window.addEventListener("load", finish, { once: true });
+      document.addEventListener("DOMContentLoaded", finish, { once: true });
     }
 
+    maxTimer.current = setTimeout(finish, MAX_BOOT_MS);
+
     return () => {
-      window.removeEventListener("load", finish);
+      document.removeEventListener("DOMContentLoaded", finish);
       clearTimers();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- boot once on mount
@@ -77,6 +90,7 @@ export function SiteLoader() {
   useEffect(() => {
     function onShow() {
       clearTimers();
+      finishedBoot.current = true;
       mode.current = "nav";
       startedAt.current = Date.now();
       pathnameRef.current = window.location.pathname;

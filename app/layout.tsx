@@ -5,7 +5,7 @@ import "./globals.css";
 
 const ubuntu = Ubuntu({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
+  weight: ["400", "500", "700"],
   variable: "--font-ubuntu",
 });
 
@@ -17,6 +17,15 @@ export const metadata: Metadata = {
   },
   description:
     "ATOL-protected Hajj and Umrah packages from the UK. Walking-distance Haram hotels, UK flights, visas, and 24/7 British ground care.",
+  // Explicit icons so Chrome / Google prefer these over a stale cached /favicon.ico
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({

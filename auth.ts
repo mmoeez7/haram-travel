@@ -5,26 +5,15 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
 });
 
-const loginAttempts = new Map<string, { count: number; resetAt: number }>();
-
-function checkRateLimit(email: string) {
-  const now = Date.now();
-  const entry = loginAttempts.get(email);
-  if (!entry || entry.resetAt < now) {
-    loginAttempts.set(email, { count: 1, resetAt: now + 15 * 60 * 1000 });
-    return;
-  }
-  if (entry.count >= 10) {
-    throw new Error("Too many login attempts. Try again in 15 minutes.");
-  }
-  entry.count += 1;
-}
+const LOGIN_LIMIT = 10;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
@@ -46,7 +35,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         const email = parsed.data.email.toLowerCase().trim();
-        checkRateLimit(email);
+        // Per-email + global buckets (single Node process on Namecheap).
+        const emailLimited = checkRateLimit(
+          `login:${email}`,
+          LOGIN_LIMIT,
+          LOGIN_WINDOW_MS
+        );
+        const globalLimited = checkRateLimit(
+          "login:global",
+          40,
+          LOGIN_WINDOW_MS
+        );
+        if (!emailLimited.ok || !globalLimited.ok) {
+          throw new Error("Too many login attempts. Try again in 15 minutes.");
+        }
 
         const user = await prisma.adminUser.findFirst({
           where: {
@@ -70,7 +72,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           data: { lastLoginAt: new Date() },
         });
 
-        loginAttempts.delete(email);
+        resetRateLimit(`login:${email}`);
 
         return {
           id: user.id,

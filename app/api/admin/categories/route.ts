@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { revalidateCategoriesPublic } from "@/lib/revalidate-public";
 import { prisma } from "@/lib/db";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import { jsonError, parseJsonBody, requireAdminApi } from "@/lib/admin-api-auth";
 import { writeAuditLog, slugify, isSlugTaken } from "@/lib/admin";
 import { categorySchema } from "@/lib/admin-schemas";
 import {
@@ -88,7 +89,9 @@ export async function POST(request: Request) {
   const { session, error } = await requireAdminApi();
   if (error || !session) return error;
 
-  const body = await request.json();
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.error;
+  const body = parsedBody.body as Record<string, unknown>;
   const parsed = categorySchema.safeParse({
     ...body,
     slug: body.slug || slugify(String(body.name || "")),
@@ -150,7 +153,7 @@ export async function POST(request: Request) {
     metadata: { slug: category.slug, parentId: parent.id },
   });
 
-  revalidatePath("/", "layout");
+  revalidateCategoriesPublic();
   revalidatePath(`/categories/${category.slug}`);
   revalidatePath(categoryListingHref(category.slug));
   return NextResponse.json({ category }, { status: 201 });

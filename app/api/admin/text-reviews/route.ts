@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import { jsonError, parseJsonBody, requireAdminApi } from "@/lib/admin-api-auth";
 import { writeAuditLog } from "@/lib/admin";
 import { textReviewSchema } from "@/lib/admin-schemas";
 import {
@@ -9,12 +9,10 @@ import {
   parseAdminPage,
   parseAdminPageSize,
 } from "@/lib/admin-pagination";
-import { revalidatePath } from "next/cache";
+import { revalidateTestimonialsPublic } from "@/lib/revalidate-public";
 
 function revalidateTextReviewPaths() {
-  revalidatePath("/");
-  revalidatePath("/pilgrim-reviews");
-  revalidatePath("/customer-reviews");
+  revalidateTestimonialsPublic();
 }
 
 export async function GET(request: Request) {
@@ -66,7 +64,9 @@ export async function POST(request: Request) {
   const { session, error } = await requireAdminApi();
   if (error || !session) return error;
 
-  const body = await request.json();
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.error;
+  const body = parsedBody.body as Record<string, unknown>;
   const parsed = textReviewSchema.safeParse(body);
   if (!parsed.success) {
     return jsonError(parsed.error.issues[0]?.message ?? "Invalid review");

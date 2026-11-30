@@ -1,6 +1,6 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import { requireAdminApi, jsonError, parseJsonBody } from "@/lib/admin-api-auth";
 import { MAX_IMAGE_BYTES } from "@/lib/image-upload-limits";
 import type { StorageFolder } from "@/lib/storage";
 
@@ -24,6 +24,9 @@ function parseFolder(clientPayload: string | null): StorageFolder {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const { error: earlyAuth } = await requireAdminApi();
+  if (earlyAuth) return earlyAuth;
+
   if (!process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
     return jsonError(
       "Vercel Blob is not configured. Add BLOB_READ_WRITE_TOKEN (and STORAGE_PROVIDER=vercel-blob) in Vercel Environment Variables, then redeploy.",
@@ -31,7 +34,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const body = (await request.json()) as HandleUploadBody;
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.error;
+  const body = parsedBody.body as HandleUploadBody;
 
   try {
     const jsonResponse = await handleUpload({

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import { jsonError, parseJsonBody, requireAdminApi } from "@/lib/admin-api-auth";
 import { writeAuditLog, slugify, isSlugTaken } from "@/lib/admin";
 import { blogPostSchema } from "@/lib/admin-schemas";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/lib/admin-pagination";
 import { sanitizeSeoHtml } from "@/lib/sanitize-html";
 import { revalidatePath } from "next/cache";
+import { revalidateBlogsPublic } from "@/lib/revalidate-public";
 
 export async function GET(request: Request) {
   const { error } = await requireAdminApi();
@@ -61,7 +62,9 @@ export async function POST(request: Request) {
   const { session, error } = await requireAdminApi();
   if (error || !session) return error;
 
-  const body = await request.json();
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.error;
+  const body = parsedBody.body as Record<string, unknown>;
   const parsed = blogPostSchema.safeParse({
     ...body,
     slug: body.slug || slugify(String(body.title || "")),
@@ -103,6 +106,6 @@ export async function POST(request: Request) {
 
   revalidatePath("/blogs");
   revalidatePath(`/blogs/${post.slug}`);
-  revalidatePath("/", "layout");
+  revalidateBlogsPublic();
   return NextResponse.json({ post }, { status: 201 });
 }

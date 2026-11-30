@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { revalidateBlogsPublic } from "@/lib/revalidate-public";
 import { prisma } from "@/lib/db";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import { ADMIN_DELETE_ROLES, requireAdminApi, jsonError, parseJsonBody } from "@/lib/admin-api-auth";
 import { writeAuditLog, isSlugTaken } from "@/lib/admin";
 import { blogPostSchema } from "@/lib/admin-schemas";
 import { sanitizeSeoHtml } from "@/lib/sanitize-html";
@@ -24,7 +25,9 @@ export async function PATCH(request: Request, { params }: Params) {
   const { session, error } = await requireAdminApi();
   if (error || !session) return error;
   const { id } = await params;
-  const body = await request.json();
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.error;
+  const body = parsedBody.body as Record<string, unknown>;
 
   const existing = await prisma.blogPost.findFirst({
     where: { id, deletedAt: null },
@@ -76,12 +79,12 @@ export async function PATCH(request: Request, { params }: Params) {
   revalidatePath("/blogs");
   revalidatePath(`/blogs/${existing.slug}`);
   revalidatePath(`/blogs/${post.slug}`);
-  revalidatePath("/", "layout");
+  revalidateBlogsPublic();
   return NextResponse.json({ post });
 }
 
 export async function DELETE(_request: Request, { params }: Params) {
-  const { session, error } = await requireAdminApi();
+  const { session, error } = await requireAdminApi({ roles: ADMIN_DELETE_ROLES });
   if (error || !session) return error;
   const { id } = await params;
 
@@ -104,6 +107,6 @@ export async function DELETE(_request: Request, { params }: Params) {
 
   revalidatePath("/blogs");
   revalidatePath(`/blogs/${existing.slug}`);
-  revalidatePath("/", "layout");
+  revalidateBlogsPublic();
   return NextResponse.json({ ok: true });
 }

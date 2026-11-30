@@ -1,6 +1,8 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import {
   VIDEO_REVIEWS_PAGE_SIZE,
   type PublicVideoReview,
@@ -23,12 +25,18 @@ const videoSelect = {
 export async function getPublishedVideoReviews(
   limit?: number
 ): Promise<PublicVideoReview[]> {
-  return prisma.videoReview.findMany({
-    where: publishedWhere,
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    ...(limit ? { take: limit } : {}),
-    select: videoSelect,
-  });
+  const keyLimit = limit ?? "all";
+  return unstable_cache(
+    () =>
+      prisma.videoReview.findMany({
+        where: publishedWhere,
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+        ...(limit ? { take: limit } : {}),
+        select: videoSelect,
+      }),
+    [`video-reviews-${keyLimit}`],
+    { revalidate: 300, tags: [CACHE_TAGS.videoReviews] }
+  )();
 }
 
 export async function getPublishedVideoReviewsPage({

@@ -1,17 +1,23 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getTestimonialsPage } from "@/lib/testimonials";
 import { TESTIMONIALS_PAGE_SIZE } from "@/lib/testimonial-types";
 
+const querySchema = z.object({
+  offset: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(20).default(TESTIMONIALS_PAGE_SIZE),
+});
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const offsetRaw = Number(searchParams.get("offset") ?? 0);
-  const limitRaw = Number(
-    searchParams.get("limit") ?? TESTIMONIALS_PAGE_SIZE
-  );
+  const parsed = querySchema.safeParse({
+    offset: searchParams.get("offset") ?? undefined,
+    limit: searchParams.get("limit") ?? undefined,
+  });
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid query" }, { status: 400 });
+  }
 
-  const offset = Number.isFinite(offsetRaw) ? offsetRaw : 0;
-  const limit = Number.isFinite(limitRaw) ? limitRaw : TESTIMONIALS_PAGE_SIZE;
-
-  const page = await getTestimonialsPage({ offset, limit });
+  const page = await getTestimonialsPage(parsed.data);
   return NextResponse.json(page);
 }

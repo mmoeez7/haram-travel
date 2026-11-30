@@ -1,5 +1,3 @@
-"use client";
-
 import { Accordion } from "@/components/ui/Accordion";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -27,6 +25,7 @@ const faqs = [
   },
 ];
 
+/** Server component — only Accordion / Reveal hydrate as client islands. */
 export function FAQ() {
   return (
     <section className="bg-ivory py-12 md:py-20">

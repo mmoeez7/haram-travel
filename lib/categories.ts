@@ -1,6 +1,8 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import {
   UMRAH_DEALS_ROOT_SLUG,
   UMRAH_PACKAGES_ROOT_SLUG,
@@ -8,7 +10,11 @@ import {
 } from "@/lib/category-roots";
 import { pickPackageCover } from "@/lib/package-cover-images";
 import { categoryListingHref } from "@/lib/package-paths";
-import { mapPackageToItem, type PackageItem } from "@/lib/packages";
+import {
+  mapPackageToItem,
+  packageCardSelect,
+  type PackageItem,
+} from "@/lib/packages";
 
 export type PublicCategory = {
   id: string;
@@ -24,26 +30,37 @@ export type PublicCategory = {
 export async function getChildCategoriesForRoot(
   rootSlug: UmrahRootSlug
 ): Promise<{ href: string; label: string }[]> {
-  const root = await prisma.category.findFirst({
-    where: { slug: rootSlug, deletedAt: null, parentId: null, published: true },
-    select: { id: true },
-  });
-  if (!root) return [];
+  return unstable_cache(
+    async () => {
+      const root = await prisma.category.findFirst({
+        where: {
+          slug: rootSlug,
+          deletedAt: null,
+          parentId: null,
+          published: true,
+        },
+        select: { id: true },
+      });
+      if (!root) return [];
 
-  const children = await prisma.category.findMany({
-    where: {
-      parentId: root.id,
-      deletedAt: null,
-      published: true,
+      const children = await prisma.category.findMany({
+        where: {
+          parentId: root.id,
+          deletedAt: null,
+          published: true,
+        },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+        select: { name: true, slug: true },
+      });
+
+      return children.map((child) => ({
+        href: categoryListingHref(child.slug),
+        label: child.name.trim(),
+      }));
     },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    select: { name: true, slug: true },
-  });
-
-  return children.map((child) => ({
-    href: categoryListingHref(child.slug),
-    label: child.name.trim(),
-  }));
+    [`nav-children-${rootSlug}`],
+    { revalidate: 300, tags: [CACHE_TAGS.nav, CACHE_TAGS.categories] }
+  )();
 }
 
 export async function getCategoryBySlug(slug: string): Promise<PublicCategory | null> {
@@ -108,19 +125,30 @@ export async function getCategorySeoContent(slug: string): Promise<string | null
 }
 
 export async function getPackagesByCategorySlug(slug: string): Promise<PackageItem[]> {
-  const category = await getCategoryBySlug(slug);
-  if (!category) return [];
+  return unstable_cache(
+    async () => {
+      const category = await getCategoryBySlug(slug);
+      if (!category) return [];
 
-  const links = await prisma.packageCategory.findMany({
-    where: { categoryId: category.id },
-    include: {
-      package: true,
+      const links = await prisma.packageCategory.findMany({
+        where: {
+          categoryId: category.id,
+          package: { deletedAt: null, published: true },
+        },
+        include: {
+          package: { select: packageCardSelect },
+        },
+      });
+
+      return links
+        .map((link) => link.package)
+        .sort(
+          (a, b) =>
+            a.sortOrder - b.sortOrder || Number(a.priceFrom) - Number(b.priceFrom)
+        )
+        .map(mapPackageToItem);
     },
-  });
-
-  return links
-    .map((link) => link.package)
-    .filter((pkg) => pkg.deletedAt === null && pkg.published)
-    .sort((a, b) => a.sortOrder - b.sortOrder || Number(a.priceFrom) - Number(b.priceFrom))
-    .map(mapPackageToItem);
+    [`packages-by-category-${slug}`],
+    { revalidate: 300, tags: [CACHE_TAGS.packages, CACHE_TAGS.categories] }
+  )();
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
-import { isVercelBlobUrl } from "@/lib/blob-urls";
+import { isAllowedAppBlobUrl } from "@/lib/blob-urls";
 import { deleteVercelBlobUrls } from "@/lib/storage";
 
 export async function POST(request: Request) {
@@ -14,9 +14,9 @@ export async function POST(request: Request) {
       ? [body.url]
       : [];
 
-  const blobUrls = urls.filter(isVercelBlobUrl);
+  const blobUrls = urls.filter(isAllowedAppBlobUrl);
   if (!blobUrls.length) {
-    return jsonError("No Vercel Blob URLs to delete");
+    return jsonError("No allowed app Blob URLs to delete");
   }
 
   await deleteVercelBlobUrls(blobUrls);

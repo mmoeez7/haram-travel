@@ -1,6 +1,8 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 
 export type PublicBlogPost = {
   id: string;
@@ -26,26 +28,32 @@ export type PublicBlogCard = {
 };
 
 export async function getPublishedPosts(limit?: number): Promise<PublicBlogCard[]> {
-  const posts = await prisma.blogPost.findMany({
-    where: { deletedAt: null, published: true },
-    orderBy: [
-      { publishedAt: "desc" },
-      { sortOrder: "asc" },
-      { updatedAt: "desc" },
-    ],
-    ...(limit ? { take: limit } : {}),
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      excerpt: true,
-      coverImageUrl: true,
-      coverImageAlt: true,
-      publishedAt: true,
+  const keyLimit = limit ?? "all";
+  return unstable_cache(
+    async () => {
+      const posts = await prisma.blogPost.findMany({
+        where: { deletedAt: null, published: true },
+        orderBy: [
+          { publishedAt: "desc" },
+          { sortOrder: "asc" },
+          { updatedAt: "desc" },
+        ],
+        ...(limit ? { take: limit } : {}),
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          excerpt: true,
+          coverImageUrl: true,
+          coverImageAlt: true,
+          publishedAt: true,
+        },
+      });
+      return posts;
     },
-  });
-
-  return posts;
+    [`published-posts-${keyLimit}`],
+    { revalidate: 300, tags: [CACHE_TAGS.blogs] }
+  )();
 }
 
 export async function getPostBySlug(slug: string): Promise<PublicBlogPost | null> {

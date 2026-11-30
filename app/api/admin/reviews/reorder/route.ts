@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidateVideoReviewsPublic } from "@/lib/revalidate-public";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
@@ -14,7 +14,7 @@ const reorderSchema = z.object({
 /**
  * Reorder video reviews on the current admin page.
  * Updates `sortOrder` so the public site shows them in this sequence.
- * (Neon HTTP adapter — no $transaction.)
+ * (Neon HTTP adapter — no $transaction; only updates changed rows on the page slice.)
  */
 export async function PUT(request: Request) {
   const { session, error } = await requireAdminApi();
@@ -27,35 +27,35 @@ export async function PUT(request: Request) {
   }
 
   const { ids, page, pageSize } = parsed.data;
+  const start = (page - 1) * pageSize;
 
-  const all = await prisma.videoReview.findMany({
+  // Only load the current page slice (+ neighbors for validation) via offset query
+  const pageRows = await prisma.videoReview.findMany({
     where: { deletedAt: null },
     orderBy: [{ sortOrder: "asc" }, { updatedAt: "desc" }],
+    skip: start,
+    take: ids.length,
     select: { id: true, sortOrder: true },
   });
-  const allIds = all.map((row) => row.id);
-  const start = (page - 1) * pageSize;
-  const expected = allIds.slice(start, start + ids.length);
 
+  const expectedIds = pageRows.map((row) => row.id);
   if (
-    expected.length !== ids.length ||
-    expected.some((id) => !ids.includes(id)) ||
-    ids.some((id) => !expected.includes(id))
+    expectedIds.length !== ids.length ||
+    expectedIds.some((id) => !ids.includes(id)) ||
+    ids.some((id) => !expectedIds.includes(id))
   ) {
     return jsonError("List changed — refresh and try again.");
   }
 
-  const nextIds = [...allIds];
-  nextIds.splice(start, ids.length, ...ids);
-
-  // Only write rows whose sortOrder actually changed
-  for (let index = 0; index < nextIds.length; index += 1) {
-    const id = nextIds[index]!;
-    const current = all.find((row) => row.id === id);
-    if (current?.sortOrder === index) continue;
+  // Write only rows whose sortOrder on this page actually changed
+  for (let i = 0; i < ids.length; i += 1) {
+    const id = ids[i]!;
+    const absoluteOrder = start + i;
+    const current = pageRows.find((row) => row.id === id);
+    if (current?.sortOrder === absoluteOrder) continue;
     await prisma.videoReview.update({
       where: { id },
-      data: { sortOrder: index },
+      data: { sortOrder: absoluteOrder },
     });
   }
 
@@ -67,10 +67,7 @@ export async function PUT(request: Request) {
     metadata: { count: ids.length, page },
   });
 
-  revalidatePath("/");
-  revalidatePath("/reviews");
-  revalidatePath("/pilgrim-reviews");
-  revalidatePath("/customer-video-reviews");
+  revalidateVideoReviewsPublic();
 
   return NextResponse.json({ ok: true });
 }

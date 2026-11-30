@@ -66,6 +66,7 @@ model AdminUser {
   auditLogs       AdminAuditLog[]
 
   @@index([isActive])
+  @@index([deletedAt, isActive])
   @@map("admin_users")
 }
 
@@ -92,6 +93,7 @@ model Category {
   @@unique([slug])
   @@index([published, sortOrder])
   @@index([parentId, published, sortOrder])
+  @@index([deletedAt, published, sortOrder])
   @@map("categories")
 }
 
@@ -121,6 +123,7 @@ model Hotel {
   @@unique([slug])
   @@index([city, published, sortOrder])
   @@index([stars])
+  @@index([deletedAt, published, sortOrder])
   @@map("hotels")
 }
 
@@ -181,6 +184,7 @@ model Package {
   @@index([published, journeyType, stars, season, sortOrder])
   @@index([featured, sortOrder])
   @@index([priceFrom])
+  @@index([deletedAt, published, sortOrder])
   @@map("packages")
 }
 
@@ -307,6 +311,7 @@ model PackageInquiry {
   @@index([status, createdAt])
   @@index([email])
   @@index([source, createdAt])
+  @@index([deletedAt, status, createdAt])
   @@map("package_inquiries")
 }
 

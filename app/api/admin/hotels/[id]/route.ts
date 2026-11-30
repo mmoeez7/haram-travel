@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import { jsonError, parseJsonBody, requireAdminApi } from "@/lib/admin-api-auth";
 import { writeAuditLog, isSlugTaken } from "@/lib/admin";
 import { csvToArray, hotelSchema } from "@/lib/admin-schemas";
 import { syncHotelImages } from "@/lib/hotel-images";
@@ -25,7 +25,9 @@ export async function PATCH(request: Request, { params }: Params) {
   const { session, error } = await requireAdminApi();
   if (error || !session) return error;
   const { id } = await params;
-  const body = await request.json();
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.error;
+  const body = parsedBody.body as Record<string, unknown>;
 
   const existing = await prisma.hotel.findFirst({
     where: { id, deletedAt: null },
@@ -106,7 +108,9 @@ export async function PATCH(request: Request, { params }: Params) {
 }
 
 export async function DELETE(_request: Request, { params }: Params) {
-  const { session, error } = await requireAdminApi();
+  const { session, error } = await requireAdminApi({
+    roles: ["SUPER_ADMIN", "ADMIN"],
+  });
   if (error || !session) return error;
   const { id } = await params;
 

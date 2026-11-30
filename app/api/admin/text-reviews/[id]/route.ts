@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import { ADMIN_DELETE_ROLES, requireAdminApi, jsonError, parseJsonBody } from "@/lib/admin-api-auth";
 import { writeAuditLog } from "@/lib/admin";
 import { textReviewSchema } from "@/lib/admin-schemas";
-import { revalidatePath } from "next/cache";
+import { revalidateTestimonialsPublic } from "@/lib/revalidate-public";
 
 type Params = { params: Promise<{ id: string }> };
 
 function revalidateTextReviewPaths() {
-  revalidatePath("/");
-  revalidatePath("/pilgrim-reviews");
-  revalidatePath("/customer-reviews");
+  revalidateTestimonialsPublic();
 }
 
 export async function PATCH(request: Request, { params }: Params) {
@@ -23,7 +21,9 @@ export async function PATCH(request: Request, { params }: Params) {
   });
   if (!existing) return jsonError("Review not found", 404);
 
-  const body = await request.json();
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.error;
+  const body = parsedBody.body as Record<string, unknown>;
   const parsed = textReviewSchema.safeParse(body);
   if (!parsed.success) {
     return jsonError(parsed.error.issues[0]?.message ?? "Invalid review");
@@ -54,7 +54,7 @@ export async function PATCH(request: Request, { params }: Params) {
 }
 
 export async function DELETE(_request: Request, { params }: Params) {
-  const { session, error } = await requireAdminApi();
+  const { session, error } = await requireAdminApi({ roles: ADMIN_DELETE_ROLES });
   if (error || !session) return error;
   const { id } = await params;
 

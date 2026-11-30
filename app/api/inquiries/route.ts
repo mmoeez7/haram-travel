@@ -6,11 +6,37 @@ import {
   heroInquirySchema,
   packageInquirySchema,
 } from "@/lib/admin-schemas";
+import { checkRateLimit, clientIpFromRequest } from "@/lib/rate-limit";
+
+const MAX_BODY_BYTES = 16_384;
+const INQUIRY_LIMIT = 8;
+const INQUIRY_WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(request: Request) {
+  const ip = clientIpFromRequest(request);
+  const limited = checkRateLimit(`inquiry:${ip}`, INQUIRY_LIMIT, INQUIRY_WINDOW_MS);
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again later." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limited.retryAfterSec) },
+      }
+    );
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > MAX_BODY_BYTES) {
+    return jsonError("Request body too large");
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    const text = await request.text();
+    if (text.length > MAX_BODY_BYTES) {
+      return jsonError("Request body too large");
+    }
+    body = text ? JSON.parse(text) : null;
   } catch {
     return jsonError("Invalid request body");
   }
@@ -29,7 +55,22 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
-    const inquiry = await prisma.packageInquiry.create({
+    const emailLimit = checkRateLimit(
+      `inquiry-email:${data.email.toLowerCase()}`,
+      5,
+      INQUIRY_WINDOW_MS
+    );
+    if (!emailLimit.ok) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(emailLimit.retryAfterSec) },
+        }
+      );
+    }
+
+    await prisma.packageInquiry.create({
       data: {
         name: data.name,
         email: data.email.toLowerCase(),
@@ -40,7 +81,7 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json({ ok: true, id: inquiry.id }, { status: 201 });
+    return NextResponse.json({ ok: true }, { status: 201 });
   }
 
   if (bodyType === "hero") {
@@ -50,7 +91,22 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
-    const inquiry = await prisma.packageInquiry.create({
+    const emailLimit = checkRateLimit(
+      `inquiry-email:${data.email.toLowerCase()}`,
+      5,
+      INQUIRY_WINDOW_MS
+    );
+    if (!emailLimit.ok) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(emailLimit.retryAfterSec) },
+        }
+      );
+    }
+
+    await prisma.packageInquiry.create({
       data: {
         name: data.name,
         email: data.email.toLowerCase(),
@@ -61,7 +117,7 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json({ ok: true, id: inquiry.id }, { status: 201 });
+    return NextResponse.json({ ok: true }, { status: 201 });
   }
 
   const parsed = packageInquirySchema.safeParse(body);
@@ -70,7 +126,22 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
-  const inquiry = await prisma.packageInquiry.create({
+  const emailLimit = checkRateLimit(
+    `inquiry-email:${data.email.toLowerCase()}`,
+    5,
+    INQUIRY_WINDOW_MS
+  );
+  if (!emailLimit.ok) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again later." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(emailLimit.retryAfterSec) },
+      }
+    );
+  }
+
+  await prisma.packageInquiry.create({
     data: {
       name: data.name,
       email: data.email.toLowerCase(),
@@ -85,5 +156,5 @@ export async function POST(request: Request) {
     },
   });
 
-  return NextResponse.json({ ok: true, id: inquiry.id }, { status: 201 });
+  return NextResponse.json({ ok: true }, { status: 201 });
 }

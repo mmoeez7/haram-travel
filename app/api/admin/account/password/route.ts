@@ -20,10 +20,17 @@ const changePasswordSchema = z
   });
 
 export async function PATCH(request: Request) {
-  const { session, error } = await requireAdminApi();
+  const { session, error } = await requireAdminApi({
+    roles: ["SUPER_ADMIN", "ADMIN"],
+  });
   if (error || !session) return error;
 
-  const body = await request.json();
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonError("Invalid request body");
+  }
   const parsed = changePasswordSchema.safeParse(body);
   if (!parsed.success) {
     return jsonError(parsed.error.issues[0]?.message ?? "Invalid password payload");

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import { jsonError, parseJsonBody, requireAdminApi } from "@/lib/admin-api-auth";
 import { writeAuditLog, slugify, isSlugTaken } from "@/lib/admin";
 import { linesToArray, packageSchema } from "@/lib/admin-schemas";
 import { assertAssignableUmrahCategory } from "@/lib/package-category";
@@ -12,6 +12,7 @@ import {
 } from "@/lib/admin-pagination";
 import { syncPackageImages } from "@/lib/package-images";
 import { revalidatePath } from "next/cache";
+import { revalidatePackagesPublic } from "@/lib/revalidate-public";
 
 function normalizeFeatures(value: unknown) {
   if (Array.isArray(value)) return value.join("\n");
@@ -85,7 +86,9 @@ export async function POST(request: Request) {
   const { session, error } = await requireAdminApi();
   if (error || !session) return error;
 
-  const body = await request.json();
+  const parsedBody = await parseJsonBody(request);
+  if (!parsedBody.ok) return parsedBody.error;
+  const body = parsedBody.body as Record<string, unknown>;
   const parsed = packageSchema.safeParse({
     ...body,
     slug: body.slug || slugify(String(body.title || "")),
@@ -194,13 +197,7 @@ export async function POST(request: Request) {
     metadata: { slug: pkg.slug, published: pkg.published },
   });
 
-  revalidatePath("/", "layout");
-  revalidatePath("/umrah-packages");
-  revalidatePath("/3-star-umrah-packages");
-  revalidatePath("/4-star-umrah-packages");
-  revalidatePath("/5-star-umrah-packages");
-  revalidatePath("/hajj-packages");
-  revalidatePath("/categories", "layout");
+  revalidatePackagesPublic();
   revalidatePath(`/${pkg.slug}`);
   return NextResponse.json({ package: pkg }, { status: 201 });
 }

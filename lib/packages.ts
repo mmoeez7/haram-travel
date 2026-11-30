@@ -1,11 +1,52 @@
 import "server-only";
 
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { Package as DbPackage, SeasonType } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { makkahFirstRank } from "@/lib/hotel-rank";
 import { toPublicHotel } from "@/lib/hotels";
 import type { PackageHotelCard } from "@/lib/public-hotel";
+
+/** Columns needed for public package cards / mapPackageToItem. */
+export const packageCardSelect = {
+  id: true,
+  slug: true,
+  title: true,
+  subtitle: true,
+  stars: true,
+  nights: true,
+  makkahNights: true,
+  madinahNights: true,
+  priceFrom: true,
+  deposit: true,
+  badge: true,
+  features: true,
+  season: true,
+  journeyType: true,
+  coverImageUrl: true,
+  sortOrder: true,
+} as const;
+
+export type PackageCardRow = {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  stars: number;
+  nights: number;
+  makkahNights: number;
+  madinahNights: number;
+  priceFrom: DbPackage["priceFrom"];
+  deposit: DbPackage["deposit"];
+  badge: string | null;
+  features: string[];
+  season: SeasonType;
+  journeyType: DbPackage["journeyType"];
+  coverImageUrl: string | null;
+  sortOrder: number;
+};
 
 export type PackageItem = {
   id: string;
@@ -78,7 +119,7 @@ function seasonToDb(season: DealSeason): SeasonType {
   }
 }
 
-export function mapPackageToItem(pkg: DbPackage): PackageItem {
+export function mapPackageToItem(pkg: PackageCardRow | DbPackage): PackageItem {
   const stars = (pkg.stars === 4 || pkg.stars === 5 ? pkg.stars : 3) as 3 | 4 | 5;
   return {
     id: pkg.slug || pkg.id,
@@ -103,7 +144,7 @@ const publicWhere = {
   published: true,
 } as const;
 
-export async function getUmrahByStars(stars: 3 | 4 | 5): Promise<PackageItem[]> {
+async function fetchUmrahByStars(stars: 3 | 4 | 5): Promise<PackageItem[]> {
   const packages = await prisma.package.findMany({
     where: {
       ...publicWhere,
@@ -112,33 +153,56 @@ export async function getUmrahByStars(stars: 3 | 4 | 5): Promise<PackageItem[]> 
       season: "ALL",
     },
     orderBy: [{ sortOrder: "asc" }, { priceFrom: "asc" }],
+    select: packageCardSelect,
   });
   return packages.map(mapPackageToItem);
+}
+
+export async function getUmrahByStars(stars: 3 | 4 | 5): Promise<PackageItem[]> {
+  return unstable_cache(
+    () => fetchUmrahByStars(stars),
+    [`umrah-by-stars-${stars}`],
+    { revalidate: 300, tags: [CACHE_TAGS.packages] }
+  )();
 }
 
 export async function getSeasonalPackages(
   season: DealSeason
 ): Promise<PackageItem[]> {
-  const packages = await prisma.package.findMany({
-    where: {
-      ...publicWhere,
-      journeyType: "UMRAH",
-      season: seasonToDb(season),
+  return unstable_cache(
+    async () => {
+      const packages = await prisma.package.findMany({
+        where: {
+          ...publicWhere,
+          journeyType: "UMRAH",
+          season: seasonToDb(season),
+        },
+        orderBy: [{ sortOrder: "asc" }, { priceFrom: "asc" }, { stars: "asc" }],
+        select: packageCardSelect,
+      });
+      return packages.map(mapPackageToItem);
     },
-    orderBy: [{ sortOrder: "asc" }, { priceFrom: "asc" }, { stars: "asc" }],
-  });
-  return packages.map(mapPackageToItem);
+    [`seasonal-packages-${season}`],
+    { revalidate: 300, tags: [CACHE_TAGS.packages] }
+  )();
 }
 
 export async function getHajjPackages(): Promise<PackageItem[]> {
-  const packages = await prisma.package.findMany({
-    where: {
-      ...publicWhere,
-      journeyType: "HAJJ",
+  return unstable_cache(
+    async () => {
+      const packages = await prisma.package.findMany({
+        where: {
+          ...publicWhere,
+          journeyType: "HAJJ",
+        },
+        orderBy: [{ sortOrder: "asc" }, { priceFrom: "asc" }],
+        select: packageCardSelect,
+      });
+      return packages.map(mapPackageToItem);
     },
-    orderBy: [{ sortOrder: "asc" }, { priceFrom: "asc" }],
-  });
-  return packages.map(mapPackageToItem);
+    ["hajj-packages"],
+    { revalidate: 300, tags: [CACHE_TAGS.packages] }
+  )();
 }
 
 export async function getPackageBySlug(slug: string): Promise<PackageItem | null> {

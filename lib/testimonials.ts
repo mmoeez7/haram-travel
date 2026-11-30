@@ -1,6 +1,8 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import {
   TESTIMONIALS_PAGE_SIZE,
   type Testimonial,
@@ -21,13 +23,20 @@ const testimonialSelect = {
 const publishedWhere = { deletedAt: null, published: true } as const;
 
 export async function getTestimonials(limit?: number): Promise<Testimonial[]> {
-  const rows = await prisma.textReview.findMany({
-    where: publishedWhere,
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    ...(limit ? { take: limit } : {}),
-    select: testimonialSelect,
-  });
-  return Array.isArray(rows) ? rows : [];
+  const keyLimit = limit ?? "all";
+  return unstable_cache(
+    async () => {
+      const rows = await prisma.textReview.findMany({
+        where: publishedWhere,
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+        ...(limit ? { take: limit } : {}),
+        select: testimonialSelect,
+      });
+      return Array.isArray(rows) ? rows : [];
+    },
+    [`testimonials-${keyLimit}`],
+    { revalidate: 300, tags: [CACHE_TAGS.testimonials] }
+  )();
 }
 
 export async function getTestimonialsPage({

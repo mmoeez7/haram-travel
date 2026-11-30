@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     "@prisma/client",
   ],
   experimental: {
+    // Namecheap Stellar Plus kills extra threads during `next build`.
+    cpus: 1,
+    workerThreads: false,
     serverActions: {
       bodySizeLimit: "6mb",
     },
@@ -48,6 +51,21 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
+    const cspReportOnly = [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "frame-ancestors 'none'",
+      "object-src 'none'",
+      "img-src 'self' data: blob: https://i.ytimg.com https://img.youtube.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://images.unsplash.com",
+      "media-src 'self' https:",
+      "font-src 'self' data:",
+      "style-src 'self' 'unsafe-inline'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "connect-src 'self' https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://www.youtube.com",
+      "frame-src 'self' https://www.youtube.com https://youtube.com",
+      "form-action 'self'",
+    ].join("; ");
+
     return [
       {
         source: "/:path*",
@@ -58,6 +76,15 @@ const nextConfig: NextConfig = {
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000; includeSubDomains; preload",
+          },
+          {
+            // Enforcing CSP (same allowlist previously used in Report-Only).
+            key: "Content-Security-Policy",
+            value: cspReportOnly,
           },
         ],
       },
