@@ -6,7 +6,7 @@ import { packageFilters } from "@/lib/package-filters";
 const filterHrefs: Record<string, string> = {
   all: "/umrah-packages",
   december: "/december-umrah-packages",
-  easter: "/easter-umrah-packages",
+  february: "/february-umrah-package",
   ramadan: "/ramadan-umrah-packages",
   luxury: "/umrah-packages#5-star",
 };
