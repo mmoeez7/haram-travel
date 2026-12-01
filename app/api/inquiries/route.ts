@@ -112,6 +112,7 @@ export async function POST(request: Request) {
         email: data.email.toLowerCase(),
         phone: data.phone,
         passengers: String(data.passengers),
+        message: data.packageTitle ? `Package: ${data.packageTitle}` : null,
         status: "NEW",
         source: "HERO",
       },

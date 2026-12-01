@@ -180,6 +180,7 @@ export const heroInquirySchema = z.object({
     .int()
     .min(1, "Enter at least 1 passenger")
     .max(20, "Enter 20 or fewer passengers"),
+  packageTitle: z.string().trim().max(200).optional(),
 });
 
 export const contactInquirySchema = z.object({

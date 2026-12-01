@@ -18,7 +18,7 @@ function digitsOnly(value: string) {
 const inputClass =
   "brand-hero-input w-full rounded-xl border-[1.5px] border-[#E0D7C8] bg-[#FAF8F5] px-3.5 py-2.5 text-xs font-medium text-charcoal outline-none transition placeholder:text-slate-400 focus:border-gold focus:bg-white focus:shadow-[0_0_0_3px_rgba(197,160,56,0.2)] sm:text-[13px]";
 
-export function HeroInquiryForm() {
+export function HeroInquiryForm({ packageTitle }: { packageTitle?: string }) {
   const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
 
@@ -59,6 +59,7 @@ export function HeroInquiryForm() {
           email: form.email.trim(),
           phone: form.phone.trim(),
           passengers,
+          ...(packageTitle?.trim() ? { packageTitle: packageTitle.trim() } : {}),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };

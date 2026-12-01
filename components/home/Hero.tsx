@@ -84,7 +84,7 @@ export function Hero() {
     <section className="relative w-full bg-cream pt-4 pb-6 sm:pt-6 sm:pb-8 md:pt-8 md:pb-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Inset cinematic banner — taller on large screens; extra bottom pad so CTAs stay clear of form */}
-        <div className="relative flex min-h-[380px] items-center overflow-hidden rounded-2xl border border-[#EAE3D6] px-5 pt-8 pb-24 shadow-xl sm:min-h-[500px] sm:rounded-3xl sm:px-12 sm:pt-12 sm:pb-14 lg:min-h-[540px] lg:px-14 lg:pt-14 lg:pb-16 xl:min-h-[560px]">
+        <div className="relative flex min-h-[380px] items-center overflow-hidden rounded-2xl border border-[#EAE3D6] px-5 pt-16 pb-24 shadow-xl sm:min-h-[500px] sm:rounded-3xl sm:px-12 sm:pt-12 sm:pb-14 lg:min-h-[540px] lg:px-14 lg:pt-14 lg:pb-16 xl:min-h-[560px]">
           <div className="absolute inset-0 md:hidden">
             <Image
               src="/images/hero-mobile.jpg"

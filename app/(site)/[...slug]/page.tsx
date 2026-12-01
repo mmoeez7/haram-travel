@@ -9,6 +9,7 @@ import { PackageDetailBody } from "@/components/packages/PackageDetailBody";
 import { PackageDetailSidebar } from "@/components/packages/PackageDetailSidebar";
 import { PackageHotelDetails } from "@/components/packages/PackageHotelDetails";
 import { PackageTrustStrip } from "@/components/packages/PackageTrustStrip";
+import { HeroInquiryForm } from "@/components/home/HeroInquiryForm";
 import { CustomQuote } from "@/components/home/CustomQuote";
 import { Testimonials } from "@/components/home/Testimonials";
 
@@ -61,6 +62,10 @@ export default async function PackageDetailPage({ params }: PageProps) {
 
           <div className="mt-8 md:mt-12">
             <PackageHotelDetails hotels={pkg.hotels} />
+          </div>
+
+          <div className="mt-8 md:mt-12">
+            <HeroInquiryForm packageTitle={packageDetailDisplayTitle(pkg)} />
           </div>
 
           <div className="mt-8 md:mt-12">

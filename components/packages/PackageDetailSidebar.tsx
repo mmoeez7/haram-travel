@@ -4,7 +4,6 @@ import type { PackageDetail } from "@/lib/packages";
 import { packageDetailDisplayTitle } from "@/lib/package-card-title";
 import { telUrl, whatsappUrl } from "@/lib/constants";
 import { Button } from "@/components/ui/Button";
-import { SiteLoadingButton } from "@/components/layout/SiteLoadingButton";
 
 export function PackageDetailSidebar({ pkg }: { pkg: PackageDetail }) {
   const displayTitle = packageDetailDisplayTitle(pkg);
@@ -39,13 +38,13 @@ export function PackageDetailSidebar({ pkg }: { pkg: PackageDetail }) {
           <Phone className="h-4 w-4" />
           Call Now
         </Button>
-        <SiteLoadingButton
-          href="/contact-us"
+        <Button
+          href="#enquiry-form"
           variant="swipe"
           className="w-full sm:col-span-2 lg:col-span-1"
         >
           Inquire & Book Now →
-        </SiteLoadingButton>
+        </Button>
       </div>
 
       <p className="mt-4 text-xs leading-relaxed text-muted">
