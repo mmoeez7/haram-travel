@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createMetadata } from "@/lib/seo";
-import { getPostBySlug } from "@/lib/blogs";
+import { formatBlogDate, getPostBySlug } from "@/lib/blogs";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { BlogContent } from "@/components/content/BlogContent";
 import { CustomQuote } from "@/components/home/CustomQuote";
@@ -29,21 +29,12 @@ export async function generateMetadata({ params }: PageProps) {
   });
 }
 
-function formatDate(value: Date | null) {
-  if (!value) return null;
-  return value.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
-  const dateLabel = formatDate(post.publishedAt);
+  const dateLabel = formatBlogDate(post.publishedAt);
 
   return (
     <>

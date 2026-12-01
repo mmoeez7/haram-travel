@@ -17,6 +17,17 @@ export type PublicBlogPost = {
   publishedAt: Date | null;
 };
 
+export function formatBlogDate(value: Date | string | null | undefined) {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 export type PublicBlogCard = {
   id: string;
   title: string;

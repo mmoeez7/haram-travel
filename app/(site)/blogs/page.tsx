@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { createMetadata } from "@/lib/seo";
-import { getPublishedPosts } from "@/lib/blogs";
+import { formatBlogDate, getPublishedPosts } from "@/lib/blogs";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -12,15 +12,6 @@ export const metadata = createMetadata({
     "Practical Umrah guides, packing checklists, hotel tips, and visa timelines for UK pilgrims.",
   path: "/blogs",
 });
-
-function formatDate(value: Date | null) {
-  if (!value) return null;
-  return value.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 export default async function BlogsPage() {
   const posts = await getPublishedPosts();
@@ -53,7 +44,7 @@ export default async function BlogsPage() {
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post, index) => {
-                const dateLabel = formatDate(post.publishedAt);
+                const dateLabel = formatBlogDate(post.publishedAt);
                 return (
                   <Reveal
                     key={post.id}
