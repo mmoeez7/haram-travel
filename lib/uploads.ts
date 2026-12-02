@@ -30,12 +30,12 @@ export async function uploadImageFile(file: File, folder: StorageFolder) {
     })
       .rotate()
       .resize({
-        width: 2400,
-        height: 2400,
+        width: 3200,
+        height: 3200,
         fit: "inside",
         withoutEnlargement: true,
       })
-      .webp({ quality: 80 })
+      .webp({ quality: 90 })
       .toBuffer();
   } catch {
     if (sourceType === "image/webp") {

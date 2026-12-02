@@ -51,6 +51,7 @@ export function InquiryForm() {
           email: form.email.trim(),
           phone: form.phone.trim(),
           message: form.message.trim(),
+          pageUrl: window.location.pathname,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };

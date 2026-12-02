@@ -25,6 +25,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminLoadingLink } from "@/components/admin/AdminLoadingLink";
 import { AdminAsyncButton } from "@/components/admin/AdminAsyncButton";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmDialog";
 import { AdminPagination } from "@/components/admin/AdminPagination";
 
 const filterControlClass =
@@ -59,6 +60,7 @@ function formatDate(value: string | null) {
 }
 
 export function AdminBlogsClient() {
+  const confirm = useAdminConfirm();
   const [posts, setPosts] = useState<BlogRow[]>([]);
   const [pagination, setPagination] = useState<AdminPaginationMeta>(emptyMeta);
   const [page, setPage] = useState(1);
@@ -94,7 +96,11 @@ export function AdminBlogsClient() {
   }, []);
 
   async function remove(id: string) {
-    if (!confirm("Delete this blog post?")) return;
+    const ok = await confirm({
+      title: "Delete blog",
+      message: "Delete this blog post? This cannot be undone.",
+    });
+    if (!ok) return;
     await adminFetch(`/api/admin/blogs/${id}`, { method: "DELETE" });
     toast.success("Blog deleted");
     const nextPage = posts.length === 1 && page > 1 ? page - 1 : page;
@@ -199,18 +205,19 @@ export function AdminBlogsClient() {
                           <Link
                             href={`/admin/blogs/${post.id}`}
                             className={adminEditLinkClass}
+                            aria-label={`Edit ${post.title}`}
+                            title="Edit"
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden />
-                            Edit
                           </Link>
                           <AdminAsyncButton
                             onClick={() => remove(post.id)}
                             pendingLabel="Deleting…"
                             idleIcon={<Trash2 className="h-3.5 w-3.5" />}
                             className={adminDangerButtonClass}
-                          >
-                            Delete
-                          </AdminAsyncButton>
+                            aria-label={`Delete ${post.title}`}
+                            title="Delete"
+                          />
                         </div>
                       </td>
                     </tr>

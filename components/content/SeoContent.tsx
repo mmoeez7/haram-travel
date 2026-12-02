@@ -31,6 +31,7 @@ export function SeoContent({ html, imageSrc, imageAlt }: SeoContentProps) {
                 fill
                 sizes="(max-width: 1280px) 100vw, 1280px"
                 className="object-cover object-center opacity-35"
+                unoptimized={/\.blob\.vercel-storage\.com/i.test(src)}
               />
               <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-cream/70 to-white/80" />
             </div>

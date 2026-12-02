@@ -153,6 +153,13 @@ export function csvToArray(value?: string | null) {
     .filter(Boolean);
 }
 
+const pageUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .regex(/^\//, "Invalid page URL")
+  .optional();
+
 export const packageInquirySchema = z.object({
   name: z.string().trim().min(2, "Enter your name").max(120),
   email: z.string().trim().email("Enter a valid email").max(160),
@@ -168,6 +175,7 @@ export const packageInquirySchema = z.object({
   }),
   hotelTier: z.enum(["clock_tower_5", "footsteps_4", "shuttle_3"]),
   passengers: z.enum(["1", "2", "3", "4_plus"]),
+  pageUrl: pageUrlSchema,
 });
 
 export const heroInquirySchema = z.object({
@@ -181,6 +189,20 @@ export const heroInquirySchema = z.object({
     .min(1, "Enter at least 1 passenger")
     .max(20, "Enter 20 or fewer passengers"),
   packageTitle: z.string().trim().max(200).optional(),
+  pageUrl: pageUrlSchema,
+});
+
+export const popupInquirySchema = z.object({
+  type: z.literal("popup"),
+  name: z.string().trim().min(2, "Enter your name").max(120),
+  email: z.string().trim().email("Enter a valid email").max(160),
+  phone: z.string().trim().min(7, "Enter a mobile number").max(24),
+  passengers: z.coerce
+    .number()
+    .int()
+    .min(1, "Enter at least 1 passenger")
+    .max(20, "Enter 20 or fewer passengers"),
+  pageUrl: pageUrlSchema,
 });
 
 export const contactInquirySchema = z.object({
@@ -193,6 +215,7 @@ export const contactInquirySchema = z.object({
     .min(7, "Enter a contact number")
     .max(24),
   message: z.string().trim().max(4000).optional().or(z.literal("")),
+  pageUrl: pageUrlSchema,
 });
 
 export const packageInquiryStatusSchema = z.object({

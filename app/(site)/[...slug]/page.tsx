@@ -65,7 +65,10 @@ export default async function PackageDetailPage({ params }: PageProps) {
           </div>
 
           <div className="mt-8 md:mt-12">
-            <HeroInquiryForm packageTitle={packageDetailDisplayTitle(pkg)} />
+            <HeroInquiryForm
+              packageTitle={packageDetailDisplayTitle(pkg)}
+              pageUrl={packageHref(pathSlug)}
+            />
           </div>
 
           <div className="mt-8 md:mt-12">

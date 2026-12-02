@@ -115,7 +115,7 @@ export function Hero() {
 
         {/* Overlapping enquiry bar */}
         <div className="hero-enter hero-enter-delay-5 relative z-20 mx-auto -mt-16 max-w-6xl px-0 sm:-mt-12 sm:px-2 lg:-mt-14">
-          <HeroInquiryForm />
+          <HeroInquiryForm pageUrl="/" />
         </div>
       </div>
     </section>

@@ -32,6 +32,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminLoadingLink } from "@/components/admin/AdminLoadingLink";
 import { AdminAsyncButton } from "@/components/admin/AdminAsyncButton";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmDialog";
 import { AdminPagination } from "@/components/admin/AdminPagination";
 
 const filterControlClass =
@@ -55,6 +56,7 @@ const emptyMeta: AdminPaginationMeta = {
 };
 
 export function AdminCategoriesClient() {
+  const confirm = useAdminConfirm();
   const [roots, setRoots] = useState<Category[]>([]);
   const [children, setChildren] = useState<Category[]>([]);
   const [pagination, setPagination] = useState<AdminPaginationMeta>(emptyMeta);
@@ -121,7 +123,11 @@ export function AdminCategoriesClient() {
   }, []);
 
   async function remove(id: string) {
-    if (!confirm("Delete this category?")) return;
+    const ok = await confirm({
+      title: "Delete category",
+      message: "Delete this category? This cannot be undone.",
+    });
+    if (!ok) return;
     try {
       await adminFetch(`/api/admin/categories/${id}`, { method: "DELETE" });
       toast.success("Category deleted");
@@ -221,9 +227,10 @@ export function AdminCategoriesClient() {
               <Link
                 href={`/admin/categories/${activeRoot.id}`}
                 className={adminEditLinkClass}
+                aria-label={`Edit root ${activeRoot.name}`}
+                title="Edit"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden />
-                Edit root
               </Link>
             </div>
 
@@ -275,26 +282,27 @@ export function AdminCategoriesClient() {
                               <Link
                                 href={`/admin/categories/${category.id}`}
                                 className={adminEditLinkClass}
+                                aria-label={`Edit ${category.name}`}
+                                title="Edit"
                               >
                                 <Pencil className="h-3.5 w-3.5" aria-hidden />
-                                Edit
                               </Link>
                               <AdminAsyncButton
                                 onClick={() => duplicate(category.id)}
                                 pendingLabel="Copying…"
                                 idleIcon={<Copy className="h-3.5 w-3.5" />}
                                 className={adminDuplicateButtonClass}
-                              >
-                                Duplicate
-                              </AdminAsyncButton>
+                                aria-label={`Duplicate ${category.name}`}
+                                title="Copy"
+                              />
                               <AdminAsyncButton
                                 onClick={() => remove(category.id)}
                                 pendingLabel="Deleting…"
                                 idleIcon={<Trash2 className="h-3.5 w-3.5" />}
                                 className={adminDangerButtonClass}
-                              >
-                                Delete
-                              </AdminAsyncButton>
+                                aria-label={`Delete ${category.name}`}
+                                title="Delete"
+                              />
                             </div>
                           </td>
                         </tr>

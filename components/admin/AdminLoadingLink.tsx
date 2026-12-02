@@ -12,6 +12,8 @@ type AdminLoadingLinkProps = {
   className?: string;
   pendingLabel?: string;
   showPlus?: boolean;
+  "aria-label"?: string;
+  title?: string;
 };
 
 export function AdminLoadingLink({
@@ -20,6 +22,8 @@ export function AdminLoadingLink({
   className = adminGoldButtonClass,
   pendingLabel,
   showPlus = true,
+  "aria-label": ariaLabel,
+  title,
 }: AdminLoadingLinkProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -34,6 +38,8 @@ export function AdminLoadingLink({
         });
       }}
       aria-disabled={pending}
+      aria-label={ariaLabel}
+      title={title}
       className={`${className} gap-2 ${pending ? "pointer-events-none opacity-80" : ""}`}
     >
       {pending ? (

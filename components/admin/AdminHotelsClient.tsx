@@ -22,6 +22,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminLoadingLink } from "@/components/admin/AdminLoadingLink";
 import { AdminAsyncButton } from "@/components/admin/AdminAsyncButton";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmDialog";
 
 const filterControlClass =
   "h-10 w-full rounded-xl border border-border bg-white px-3.5 text-sm text-ink outline-none ring-gold transition focus:ring-2";
@@ -40,6 +41,7 @@ type Hotel = {
 type CityFilter = "" | "MAKKAH" | "MADINAH";
 
 export function AdminHotelsClient() {
+  const confirm = useAdminConfirm();
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [q, setQ] = useState("");
   const [cityFilter, setCityFilter] = useState<CityFilter>("");
@@ -71,7 +73,11 @@ export function AdminHotelsClient() {
   }, [hotels, cityFilter, q]);
 
   async function remove(id: string) {
-    if (!confirm("Delete this hotel?")) return;
+    const ok = await confirm({
+      title: "Delete hotel",
+      message: "Delete this hotel? This cannot be undone.",
+    });
+    if (!ok) return;
     await adminFetch(`/api/admin/hotels/${id}`, { method: "DELETE" });
     toast.success("Hotel deleted");
     await load();
@@ -174,26 +180,27 @@ export function AdminHotelsClient() {
                         <Link
                           href={`/admin/hotels/${hotel.id}`}
                           className={adminEditLinkClass}
+                          aria-label={`Edit ${hotel.name}`}
+                          title="Edit"
                         >
                           <Pencil className="h-3.5 w-3.5" aria-hidden />
-                          Edit
                         </Link>
                         <AdminAsyncButton
                           onClick={() => duplicate(hotel.id)}
                           pendingLabel="Copying…"
                           idleIcon={<Copy className="h-3.5 w-3.5" />}
                           className={adminDuplicateButtonClass}
-                        >
-                          Duplicate
-                        </AdminAsyncButton>
+                          aria-label={`Duplicate ${hotel.name}`}
+                          title="Copy"
+                        />
                         <AdminAsyncButton
                           onClick={() => remove(hotel.id)}
                           pendingLabel="Deleting…"
                           idleIcon={<Trash2 className="h-3.5 w-3.5" />}
                           className={adminDangerButtonClass}
-                        >
-                          Delete
-                        </AdminAsyncButton>
+                          aria-label={`Delete ${hotel.name}`}
+                          title="Delete"
+                        />
                       </div>
                     </td>
                   </tr>

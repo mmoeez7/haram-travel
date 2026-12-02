@@ -302,6 +302,7 @@ model PackageInquiry {
   hotelTier String?   @map("hotel_tier")
   passengers String?
   message    String?   @db.Text
+  pageUrl    String?   @map("page_url")
   status     String    @default("NEW")
   source     String    @default("HOME_MATCHER")
   createdAt  DateTime  @default(now()) @map("created_at")
@@ -312,6 +313,7 @@ model PackageInquiry {
   @@index([email])
   @@index([source, createdAt])
   @@index([deletedAt, status, createdAt])
+  @@index([pageUrl, createdAt])
   @@map("package_inquiries")
 }
 

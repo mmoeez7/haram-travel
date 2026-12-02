@@ -1,7 +1,13 @@
 import { getUmrahByStars } from "@/lib/packages";
 import { starListingCardTitle } from "@/lib/package-card-title";
-import { getCategorySeoBlock } from "@/lib/categories";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import {
+  getCategoryBySlug,
+  getCategorySeoBlock,
+} from "@/lib/categories";
+import { categoryListingHref } from "@/lib/package-paths";
+import { pickPackageCover } from "@/lib/package-cover-images";
+import { starPageEyebrow } from "@/lib/package-page-copy";
+import { CategoryListingHero } from "@/components/packages/CategoryListingHero";
 import { PackageSection } from "@/components/packages/PackageSection";
 import { CustomQuote } from "@/components/home/CustomQuote";
 import { SeoContent } from "@/components/content/SeoContent";
@@ -43,30 +49,34 @@ export async function StarPackagesPage({
   description,
   pathLabel,
 }: StarPackagesPageProps) {
-  const [packages, seo] = await Promise.all([
+  const slug = STAR_SLUG[stars];
+  const [packages, seo, category] = await Promise.all([
     getUmrahByStars(stars),
-    getCategorySeoBlock(STAR_SLUG[stars]),
+    getCategorySeoBlock(slug),
+    getCategoryBySlug(slug),
   ]);
+
+  const fallback = pickPackageCover(slug);
+  const imageSrc = category?.coverImageUrl?.trim() || seo.imageSrc || fallback.url;
+  const imageAlt =
+    category?.coverImageAlt?.trim() || seo.imageAlt || fallback.alt;
+  const pageUrl = categoryListingHref(slug);
 
   return (
     <>
-      <section className="bg-cream pt-12 pb-6">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Umrah Packages", href: "/umrah-packages" },
-              { label: pathLabel },
-            ]}
-          />
-          <h1 className="break-words font-display text-xl font-semibold uppercase leading-snug tracking-wide text-charcoal sm:text-3xl md:text-4xl lg:text-5xl">
-            {title}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-muted sm:mt-4 sm:text-base">
-            {description}
-          </p>
-        </div>
-      </section>
+      <CategoryListingHero
+        title={title}
+        description={description}
+        eyebrow={starPageEyebrow(stars)}
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Umrah Packages", href: "/umrah-packages" },
+          { label: pathLabel },
+        ]}
+        imageSrc={imageSrc}
+        imageAlt={imageAlt}
+        pageUrl={pageUrl}
+      />
       <PackageSection
         title={STAR_SECTION[stars].title}
         description={STAR_SECTION[stars].description}

@@ -41,9 +41,10 @@ export function AdminEntityView({
             className={adminEditLinkClass}
             pendingLabel="Opening…"
             showPlus={false}
+            aria-label={`Edit ${title}`}
+            title="Edit"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden />
-            Edit
           </AdminLoadingLink>
         }
       />

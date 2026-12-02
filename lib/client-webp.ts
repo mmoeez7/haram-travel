@@ -1,7 +1,7 @@
 /** Browser-side image → WebP conversion for Vercel Blob client uploads. */
 
-const MAX_EDGE = 2400;
-const WEBP_QUALITY = 0.8;
+const MAX_EDGE = 3200;
+const WEBP_QUALITY = 0.9;
 
 function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

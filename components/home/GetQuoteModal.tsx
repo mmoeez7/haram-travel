@@ -84,11 +84,12 @@ export function GetQuoteModal() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "hero",
+          type: "popup",
           name: form.name.trim(),
           email: form.email.trim(),
           phone: form.phone.trim(),
           passengers,
+          pageUrl: window.location.pathname,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };

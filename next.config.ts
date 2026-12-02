@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     qualities: [75, 90],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
       {
         protocol: "https",
@@ -43,10 +45,12 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",
+        pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "*.blob.vercel-storage.com",
+        pathname: "/**",
       },
     ],
   },
@@ -56,7 +60,7 @@ const nextConfig: NextConfig = {
       "base-uri 'self'",
       "frame-ancestors 'none'",
       "object-src 'none'",
-      "img-src 'self' data: blob: https://i.ytimg.com https://img.youtube.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://images.unsplash.com",
+      "img-src 'self' data: blob: https://i.ytimg.com https://img.youtube.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://images.unsplash.com https://haramtravel.uk https://www.haramtravel.uk",
       "media-src 'self' https:",
       "font-src 'self' data:",
       "style-src 'self' 'unsafe-inline'",

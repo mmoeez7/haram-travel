@@ -3,8 +3,12 @@ import "server-only";
 import { PrismaNeonHTTP } from "@prisma/adapter-neon";
 import { PrismaClient } from "@prisma/client";
 
+/** Bump when PackageInquiry (or other) fields change so HMR drops a stale client. */
+const PRISMA_CLIENT_REV = "packageInquiry-pageUrl-v1";
+
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
+  prismaRev: string | undefined;
 };
 
 function createPrismaClient() {
@@ -38,12 +42,16 @@ function hasExpectedModels(client: PrismaClient | undefined): client is PrismaCl
 }
 
 function getPrismaClient(): PrismaClient {
-  if (hasExpectedModels(globalForPrisma.prisma)) {
+  if (
+    globalForPrisma.prismaRev === PRISMA_CLIENT_REV &&
+    hasExpectedModels(globalForPrisma.prisma)
+  ) {
     return globalForPrisma.prisma;
   }
 
   const client = createPrismaClient();
   globalForPrisma.prisma = client;
+  globalForPrisma.prismaRev = PRISMA_CLIENT_REV;
   return client;
 }
 

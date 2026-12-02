@@ -1,9 +1,17 @@
 import {
+  getCategoryBySlug,
   getCategorySeoBlock,
   getPackagesByCategorySlug,
 } from "@/lib/categories";
 import { getSeasonalPackages, type DealSeason } from "@/lib/packages";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { categoryListingHref } from "@/lib/package-paths";
+import { pickPackageCover } from "@/lib/package-cover-images";
+import {
+  seasonPageDescription,
+  seasonPageEyebrow,
+  type DealSeasonKey,
+} from "@/lib/package-page-copy";
+import { CategoryListingHero } from "@/components/packages/CategoryListingHero";
 import { DealFiltersBar } from "@/components/packages/DealFiltersBar";
 import { CustomQuote } from "@/components/home/CustomQuote";
 import { SeoContent } from "@/components/content/SeoContent";
@@ -21,31 +29,37 @@ export async function SeasonalDealPage({
   pathLabel,
   season,
 }: SeasonalDealPageProps) {
-  const seo = await getCategorySeoBlock(season);
+  const [seo, category] = await Promise.all([
+    getCategorySeoBlock(season),
+    getCategoryBySlug(season),
+  ]);
   let packages = await getPackagesByCategorySlug(season);
   if (!packages.length) {
     packages = await getSeasonalPackages(season);
   }
 
+  const fallback = pickPackageCover(season);
+  const imageSrc = category?.coverImageUrl?.trim() || seo.imageSrc || fallback.url;
+  const imageAlt =
+    category?.coverImageAlt?.trim() || seo.imageAlt || fallback.alt;
+  const pageUrl = categoryListingHref(season);
+  const eyebrow = seasonPageEyebrow(season as DealSeasonKey);
+
   return (
     <>
-      <section className="bg-cream pt-8 pb-5 sm:pt-12 sm:pb-6">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Umrah Packages", href: "/umrah-packages" },
-              { label: pathLabel },
-            ]}
-          />
-          <h1 className="mt-1 max-w-3xl break-words font-display text-xl font-semibold uppercase leading-snug tracking-wide text-charcoal sm:text-3xl md:text-4xl lg:text-5xl">
-            {title}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-muted sm:mt-4 sm:text-base">
-            {description}
-          </p>
-        </div>
-      </section>
+      <CategoryListingHero
+        title={title}
+        description={description || seasonPageDescription(season as DealSeasonKey)}
+        eyebrow={eyebrow}
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Umrah Packages", href: "/umrah-packages" },
+          { label: pathLabel },
+        ]}
+        imageSrc={imageSrc}
+        imageAlt={imageAlt}
+        pageUrl={pageUrl}
+      />
 
       {packages.length ? (
         <DealFiltersBar season={season} packages={packages} eyebrow="Umrah Deals" />

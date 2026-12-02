@@ -278,6 +278,7 @@ export function PackageMatcher() {
           name: submittedName,
           phone: form.phone.trim(),
           email: form.email.trim(),
+          pageUrl: window.location.pathname,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };

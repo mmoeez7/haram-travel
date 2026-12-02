@@ -26,6 +26,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminLoadingLink } from "@/components/admin/AdminLoadingLink";
 import { AdminAsyncButton } from "@/components/admin/AdminAsyncButton";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmDialog";
 import { AdminPagination } from "@/components/admin/AdminPagination";
 
 const filterControlClass =
@@ -68,6 +69,7 @@ const emptyMeta: AdminPaginationMeta = {
 };
 
 export function AdminPackagesClient() {
+  const confirm = useAdminConfirm();
   const [packages, setPackages] = useState<PackageRow[]>([]);
   const [pagination, setPagination] = useState<AdminPaginationMeta>(emptyMeta);
   const [page, setPage] = useState(1);
@@ -103,7 +105,11 @@ export function AdminPackagesClient() {
   }, []);
 
   async function remove(id: string) {
-    if (!confirm("Delete this package?")) return;
+    const ok = await confirm({
+      title: "Delete package",
+      message: "Delete this package? This cannot be undone.",
+    });
+    if (!ok) return;
     await adminFetch(`/api/admin/packages/${id}`, { method: "DELETE" });
     toast.success("Package deleted");
     const nextPage =
@@ -228,26 +234,27 @@ export function AdminPackagesClient() {
                           <Link
                             href={`/admin/packages/${pkg.id}`}
                             className={adminEditLinkClass}
+                            aria-label={`Edit ${pkg.title}`}
+                            title="Edit"
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden />
-                            Edit
                           </Link>
                           <AdminAsyncButton
                             onClick={() => duplicate(pkg.id)}
                             pendingLabel="Copying…"
                             idleIcon={<Copy className="h-3.5 w-3.5" />}
                             className={adminDuplicateButtonClass}
-                          >
-                            Duplicate
-                          </AdminAsyncButton>
+                            aria-label={`Duplicate ${pkg.title}`}
+                            title="Copy"
+                          />
                           <AdminAsyncButton
                             onClick={() => remove(pkg.id)}
                             pendingLabel="Deleting…"
                             idleIcon={<Trash2 className="h-3.5 w-3.5" />}
                             className={adminDangerButtonClass}
-                          >
-                            Delete
-                          </AdminAsyncButton>
+                            aria-label={`Delete ${pkg.title}`}
+                            title="Delete"
+                          />
                         </div>
                       </td>
                     </tr>

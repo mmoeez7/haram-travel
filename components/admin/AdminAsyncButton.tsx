@@ -10,6 +10,7 @@ type AdminAsyncButtonProps = Omit<
   onClick: () => void | Promise<void>;
   pendingLabel?: ReactNode;
   idleIcon?: ReactNode;
+  children?: ReactNode;
 };
 
 export function AdminAsyncButton({
@@ -44,12 +45,12 @@ export function AdminAsyncButton({
       {pending ? (
         <>
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-          {pendingLabel ?? children}
+          {idleIcon ? null : (pendingLabel ?? children)}
         </>
       ) : (
         <>
           {idleIcon}
-          {children}
+          {idleIcon ? null : children}
         </>
       )}
     </button>

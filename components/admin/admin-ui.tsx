@@ -187,16 +187,16 @@ export const adminSecondaryButtonClass =
   "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold-dark disabled:cursor-not-allowed disabled:opacity-80";
 
 export const adminDangerButtonClass =
-  "inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded-xl border border-call-border/40 bg-call px-3 text-xs font-semibold text-call-border transition hover:bg-call-hover hover:text-white disabled:cursor-not-allowed disabled:opacity-80";
+  "inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-call-border/40 bg-call text-call-border transition hover:bg-call-hover hover:text-white disabled:cursor-not-allowed disabled:opacity-80";
 
 export const adminEditLinkClass =
-  "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-gold/40 bg-gold/10 px-3 text-xs font-semibold text-gold-dark transition hover:border-gold hover:bg-gold/20";
+  "inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gold/40 bg-gold/10 text-gold-dark transition hover:border-gold hover:bg-gold/20";
 
 export const adminTitleLinkClass =
   "font-medium text-charcoal transition hover:text-gold-dark hover:underline";
 
 export const adminDuplicateButtonClass =
-  "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-white px-3 text-xs font-semibold text-ink transition hover:border-gold hover:text-gold-dark disabled:cursor-not-allowed disabled:opacity-80";
+  "inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-white text-ink transition hover:border-gold hover:text-gold-dark disabled:cursor-not-allowed disabled:opacity-80";
 
 export const adminStatusPublishedClass =
   "inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700";

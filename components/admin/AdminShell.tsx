@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { AdminAsyncButton } from "@/components/admin/AdminAsyncButton";
+import { AdminConfirmProvider } from "@/components/admin/AdminConfirmDialog";
 
 type AdminShellProps = {
   user: { name?: string | null; email?: string | null };
@@ -111,6 +112,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
   );
 
   return (
+    <AdminConfirmProvider>
     <div className="h-dvh overflow-hidden bg-cream text-ink">
       <div className="relative flex h-full overflow-hidden">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -176,5 +178,6 @@ export function AdminShell({ user, children }: AdminShellProps) {
         </div>
       </div>
     </div>
+    </AdminConfirmProvider>
   );
 }

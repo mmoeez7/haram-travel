@@ -23,6 +23,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminLoadingLink } from "@/components/admin/AdminLoadingLink";
 import { AdminAsyncButton } from "@/components/admin/AdminAsyncButton";
+import { useAdminConfirm } from "@/components/admin/AdminConfirmDialog";
 import { AdminPagination } from "@/components/admin/AdminPagination";
 import type { ReviewKind } from "@/components/admin/ReviewFormClient";
 
@@ -58,6 +59,7 @@ const emptyMeta: AdminPaginationMeta = {
 };
 
 export function AdminReviewsClient() {
+  const confirm = useAdminConfirm();
   const router = useRouter();
   const searchParams = useSearchParams();
   const typeParam = searchParams.get("type");
@@ -128,7 +130,11 @@ export function AdminReviewsClient() {
 
   async function remove(id: string) {
     const label = kind === "video" ? "video review" : "text review";
-    if (!confirm(`Delete this ${label}?`)) return;
+    const ok = await confirm({
+      title: "Delete review",
+      message: `Delete this ${label}? This cannot be undone.`,
+    });
+    if (!ok) return;
     const endpoint =
       kind === "video" ? `/api/admin/reviews/${id}` : `/api/admin/text-reviews/${id}`;
     await adminFetch(endpoint, { method: "DELETE" });
@@ -371,18 +377,19 @@ export function AdminReviewsClient() {
                               <Link
                                 href={`/admin/reviews/${review.id}`}
                                 className={adminEditLinkClass}
+                                aria-label={`Edit ${review.title}`}
+                                title="Edit"
                               >
                                 <Pencil className="h-3.5 w-3.5" aria-hidden />
-                                Edit
                               </Link>
                               <AdminAsyncButton
                                 onClick={() => remove(review.id)}
                                 pendingLabel="Deleting…"
                                 idleIcon={<Trash2 className="h-3.5 w-3.5" />}
                                 className={adminDangerButtonClass}
-                              >
-                                Delete
-                              </AdminAsyncButton>
+                                aria-label={`Delete ${review.title}`}
+                                title="Delete"
+                              />
                             </div>
                           </td>
                         </tr>
@@ -428,18 +435,19 @@ export function AdminReviewsClient() {
                             <Link
                               href={`/admin/reviews/text/${review.id}`}
                               className={adminEditLinkClass}
+                              aria-label={`Edit ${review.title}`}
+                              title="Edit"
                             >
                               <Pencil className="h-3.5 w-3.5" aria-hidden />
-                              Edit
                             </Link>
                             <AdminAsyncButton
                               onClick={() => remove(review.id)}
                               pendingLabel="Deleting…"
                               idleIcon={<Trash2 className="h-3.5 w-3.5" />}
                               className={adminDangerButtonClass}
-                            >
-                              Delete
-                            </AdminAsyncButton>
+                              aria-label={`Delete ${review.title}`}
+                              title="Delete"
+                            />
                           </div>
                         </td>
                       </tr>
