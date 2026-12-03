@@ -49,13 +49,22 @@ export default function HomePage() {
       <PackageMatcher />
       <WhyUs />
       <Steps />
-      <SeoContent html={HOME_SEO_HTML} />
-      <Suspense fallback={<SectionFallback />}>
-        <Testimonials limit={3} showSeeMore />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <VideoReviews limit={4} showSeeMore />
-      </Suspense>
+      {/* Mobile: SEO after video reviews. Desktop: SEO before testimonials. */}
+      <div className="flex flex-col">
+        <div className="order-3 md:order-1">
+          <SeoContent html={HOME_SEO_HTML} />
+        </div>
+        <div className="order-1 md:order-2">
+          <Suspense fallback={<SectionFallback />}>
+            <Testimonials limit={3} showSeeMore />
+          </Suspense>
+        </div>
+        <div className="order-2 md:order-3">
+          <Suspense fallback={<SectionFallback />}>
+            <VideoReviews limit={4} showSeeMore />
+          </Suspense>
+        </div>
+      </div>
       <FAQ />
       <Suspense fallback={<SectionFallback />}>
         <BlogGuides />
