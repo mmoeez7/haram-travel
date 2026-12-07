@@ -69,10 +69,12 @@ export const FOOTER_PACKAGES = [
   { href: "/blogs/", label: "Pilgrim Guides & Articles" },
 ] as const;
 
-export function whatsappUrl(message?: string) {
-  const text = encodeURIComponent(
-    message ?? "Assalamu Alaikum, I would like to enquire about an Umrah package."
-  );
+/** Same prefilled WhatsApp text site-wide. */
+export const WHATSAPP_DEFAULT_MESSAGE =
+  "Salam, I'm looking for Umrah Package.";
+
+export function whatsappUrl(_message?: string) {
+  const text = encodeURIComponent(WHATSAPP_DEFAULT_MESSAGE);
   return `https://wa.me/${SITE.whatsapp.replace(/\D/g, "")}?text=${text}`;
 }
 

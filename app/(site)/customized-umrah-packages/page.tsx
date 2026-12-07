@@ -32,7 +32,7 @@ export default function BeatMyPricePage() {
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button href={whatsappUrl("Assalamu Alaikum, I'd like you to beat my Umrah quote.")} variant="whatsapp" target="_blank" rel="noopener noreferrer">
+          <Button href={whatsappUrl()} variant="whatsapp" target="_blank" rel="noopener noreferrer">
             <FaWhatsapp className="h-4 w-4" />
             WhatsApp Your Quote
           </Button>

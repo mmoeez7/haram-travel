@@ -26,7 +26,7 @@ export default function CostCalculatorPage() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button
-            href={whatsappUrl("Assalamu Alaikum, I'd like help planning my Umrah budget.")}
+            href={whatsappUrl()}
             variant="whatsapp"
             target="_blank"
             rel="noopener noreferrer"

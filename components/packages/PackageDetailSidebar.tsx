@@ -1,14 +1,10 @@
 import { Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import type { PackageDetail } from "@/lib/packages";
-import { packageDetailDisplayTitle } from "@/lib/package-card-title";
 import { telUrl, whatsappUrl } from "@/lib/constants";
 import { Button } from "@/components/ui/Button";
 
 export function PackageDetailSidebar({ pkg }: { pkg: PackageDetail }) {
-  const displayTitle = packageDetailDisplayTitle(pkg);
-  const waMessage = `Assalamu Alaikum, I'm interested in ${displayTitle} (${pkg.subtitle}) from £${pkg.priceFrom}pp.`;
-
   return (
     <aside className="rounded-xl border border-border bg-white p-4 shadow-sm sm:rounded-2xl sm:p-5 lg:sticky lg:top-24">
       <p className="text-xs uppercase tracking-wide text-muted">Price from</p>
@@ -25,7 +21,7 @@ export function PackageDetailSidebar({ pkg }: { pkg: PackageDetail }) {
 
       <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
         <Button
-          href={whatsappUrl(waMessage)}
+          href={whatsappUrl()}
           variant="whatsapp"
           className="w-full"
           target="_blank"

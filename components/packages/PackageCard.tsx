@@ -16,7 +16,6 @@ type PackageCardProps = {
 
 export function PackageCard({ pkg, titleOverride }: PackageCardProps) {
   const displayTitle = titleOverride?.trim() || pkg.title;
-  const waMessage = `Assalamu Alaikum, I'm interested in ${displayTitle} (${pkg.subtitle}) from £${pkg.priceFrom}pp.`;
   const href = packageHref(pkg.id);
 
   return (
@@ -82,7 +81,7 @@ export function PackageCard({ pkg, titleOverride }: PackageCardProps) {
 
           <div className="mb-2 grid grid-cols-2 gap-1.5 md:gap-2">
             <Button
-              href={whatsappUrl(waMessage)}
+              href={whatsappUrl()}
               variant="whatsapp"
               className="!px-2 !py-1.5 text-[11px] md:!px-3 md:!py-2 md:text-xs"
               target="_blank"

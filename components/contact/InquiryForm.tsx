@@ -145,13 +145,7 @@ export function BeatPriceForm() {
 
   function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    const text = `Assalamu Alaikum, Beat My Price quote from ${form.name}.
-Phone: ${form.phone}
-Email: ${form.email}
-Traveling date: ${form.date}
-Passengers: ${form.passengers}
-Nights: ${form.nights}`;
-    window.open(whatsappUrl(text), "_blank", "noopener,noreferrer");
+    window.open(whatsappUrl(), "_blank", "noopener,noreferrer");
   }
 
   return (

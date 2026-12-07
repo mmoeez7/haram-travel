@@ -9,6 +9,7 @@ import {
 } from "@/lib/admin-schemas";
 import { checkRateLimit, clientIpFromRequest } from "@/lib/rate-limit";
 import { normalizeInquiryPageUrl } from "@/lib/package-inquiry";
+import { sendInquiryNotificationEmail } from "@/lib/inquiry-email";
 
 const MAX_BODY_BYTES = 16_384;
 const INQUIRY_LIMIT = 8;
@@ -80,16 +81,28 @@ export async function POST(request: Request) {
     const limitedEmail = await enforceEmailLimit(data.email);
     if (limitedEmail) return limitedEmail;
 
+    const pageUrl = normalizePageUrl(data.pageUrl);
+    const message = data.message?.trim() || null;
+
     await prisma.packageInquiry.create({
       data: {
         name: data.name,
         email: data.email.toLowerCase(),
         phone: data.phone,
-        message: data.message?.trim() || null,
-        pageUrl: normalizePageUrl(data.pageUrl),
+        message,
+        pageUrl,
         status: "NEW",
         source: "CONTACT",
       },
+    });
+
+    await sendInquiryNotificationEmail({
+      name: data.name,
+      email: data.email.toLowerCase(),
+      phone: data.phone,
+      message,
+      pageUrl,
+      source: "CONTACT",
     });
 
     return NextResponse.json({ ok: true }, { status: 201 });
@@ -105,16 +118,27 @@ export async function POST(request: Request) {
     const limitedEmail = await enforceEmailLimit(data.email);
     if (limitedEmail) return limitedEmail;
 
+    const pageUrl = normalizePageUrl(data.pageUrl);
+
     await prisma.packageInquiry.create({
       data: {
         name: data.name,
         email: data.email.toLowerCase(),
         phone: data.phone,
         passengers: String(data.passengers),
-        pageUrl: normalizePageUrl(data.pageUrl),
+        pageUrl,
         status: "NEW",
         source: "POPUP",
       },
+    });
+
+    await sendInquiryNotificationEmail({
+      name: data.name,
+      email: data.email.toLowerCase(),
+      phone: data.phone,
+      passengers: data.passengers,
+      pageUrl,
+      source: "POPUP",
     });
 
     return NextResponse.json({ ok: true }, { status: 201 });
@@ -130,17 +154,30 @@ export async function POST(request: Request) {
     const limitedEmail = await enforceEmailLimit(data.email);
     if (limitedEmail) return limitedEmail;
 
+    const pageUrl = normalizePageUrl(data.pageUrl);
+    const message = data.packageTitle ? `Package: ${data.packageTitle}` : null;
+
     await prisma.packageInquiry.create({
       data: {
         name: data.name,
         email: data.email.toLowerCase(),
         phone: data.phone,
         passengers: String(data.passengers),
-        message: data.packageTitle ? `Package: ${data.packageTitle}` : null,
-        pageUrl: normalizePageUrl(data.pageUrl),
+        message,
+        pageUrl,
         status: "NEW",
         source: "HERO",
       },
+    });
+
+    await sendInquiryNotificationEmail({
+      name: data.name,
+      email: data.email.toLowerCase(),
+      phone: data.phone,
+      passengers: data.passengers,
+      message,
+      pageUrl,
+      source: "HERO",
     });
 
     return NextResponse.json({ ok: true }, { status: 201 });
@@ -155,6 +192,8 @@ export async function POST(request: Request) {
   const limitedEmail = await enforceEmailLimit(data.email);
   if (limitedEmail) return limitedEmail;
 
+  const pageUrl = normalizePageUrl(data.pageUrl);
+
   await prisma.packageInquiry.create({
     data: {
       name: data.name,
@@ -165,10 +204,23 @@ export async function POST(request: Request) {
       nights: data.nights,
       hotelTier: data.hotelTier,
       passengers: data.passengers,
-      pageUrl: normalizePageUrl(data.pageUrl),
+      pageUrl,
       status: "NEW",
       source: "HOME_MATCHER",
     },
+  });
+
+  await sendInquiryNotificationEmail({
+    name: data.name,
+    email: data.email.toLowerCase(),
+    phone: data.phone,
+    season: data.season,
+    departure: data.departure,
+    nights: data.nights,
+    hotelTier: data.hotelTier,
+    passengers: data.passengers,
+    pageUrl,
+    source: "HOME_MATCHER",
   });
 
   return NextResponse.json({ ok: true }, { status: 201 });
