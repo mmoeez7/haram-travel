@@ -2,7 +2,11 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { writeAuditLog } from "@/lib/admin";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import {
+  ADMIN_SETTINGS_ROLES,
+  jsonError,
+  requireAdminApi,
+} from "@/lib/admin-api-auth";
 
 const changeEmailSchema = z
   .object({
@@ -16,7 +20,7 @@ const changeEmailSchema = z
 
 export async function PATCH(request: Request) {
   const { session, error } = await requireAdminApi({
-    roles: ["SUPER_ADMIN", "ADMIN"],
+    roles: ADMIN_SETTINGS_ROLES,
   });
   if (error || !session) return error;
 

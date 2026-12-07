@@ -3,15 +3,18 @@ import type { UserRole } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 
-/** Roles that may permanently delete content / PII. */
-export const ADMIN_DELETE_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
-
-/** Roles that may create/update CMS content. */
-export const ADMIN_WRITE_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "EDITOR"];
+export {
+  ADMIN_DELETE_ROLES,
+  ADMIN_WRITE_ROLES,
+  ADMIN_INQUIRY_ROLES,
+  ADMIN_SETTINGS_ROLES,
+  canViewInquiries,
+  canAccessSettings,
+} from "@/lib/admin-roles";
 
 type RequireOptions = {
   /** If set, session role must be one of these. Missing role ⇒ Forbidden. */
-  roles?: UserRole[];
+  roles?: readonly (UserRole | string)[];
   /** Re-check DB that admin is still active (default true). */
   verifyActive?: boolean;
 };

@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminToaster } from "@/components/admin/AdminToaster";
+import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -41,8 +42,25 @@ export default async function AdminLayout({
     );
   }
 
+  const admin = session.user.id
+    ? await prisma.adminUser.findFirst({
+        where: {
+          id: session.user.id,
+          deletedAt: null,
+          isActive: true,
+        },
+        select: { role: true, name: true, email: true },
+      })
+    : null;
+
   return (
-    <AdminShell user={{ name: session.user.name, email: session.user.email }}>
+    <AdminShell
+      user={{
+        name: admin?.name ?? session.user.name,
+        email: admin?.email ?? session.user.email,
+        role: admin?.role ?? session.user.role,
+      }}
+    >
       <AdminToaster />
       {children}
     </AdminShell>

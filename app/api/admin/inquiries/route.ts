@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { requireAdminApi } from "@/lib/admin-api-auth";
+import { ADMIN_INQUIRY_ROLES, requireAdminApi } from "@/lib/admin-api-auth";
 import {
   buildPaginationMeta,
   parseAdminPage,
@@ -89,7 +89,7 @@ function groupFilter(
 }
 
 export async function GET(request: Request) {
-  const { error } = await requireAdminApi();
+  const { error } = await requireAdminApi({ roles: ADMIN_INQUIRY_ROLES });
   if (error) return error;
 
   const { searchParams } = new URL(request.url);

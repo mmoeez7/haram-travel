@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAdminApi } from "@/lib/admin-api-auth";
+import { canViewInquiries } from "@/lib/admin-roles";
 
 function pctDelta(current: number, previous: number) {
   if (previous <= 0) return current > 0 ? 100 : 0;
@@ -14,9 +15,10 @@ function startOfDay(date: Date) {
 }
 
 export async function GET(request: Request) {
-  const { error } = await requireAdminApi();
+  const { session, error } = await requireAdminApi();
   if (error) return error;
 
+  const showInquiries = canViewInquiries(session?.user.role);
   const { searchParams } = new URL(request.url);
   const rangeParam = searchParams.get("range");
   const rangeDays = rangeParam === "all" ? null : 30;
@@ -46,13 +48,15 @@ export async function GET(request: Request) {
     textReviewsPrev,
     inquiriesInRange,
   ] = await Promise.all([
-    prisma.packageInquiry.count({
-      where: {
-        ...inquiryBase,
-        ...(rangeStart ? { createdAt: { gte: rangeStart } } : {}),
-      },
-    }),
-    rangeStart && prevStart
+    showInquiries
+      ? prisma.packageInquiry.count({
+          where: {
+            ...inquiryBase,
+            ...(rangeStart ? { createdAt: { gte: rangeStart } } : {}),
+          },
+        })
+      : Promise.resolve(0),
+    showInquiries && rangeStart && prevStart
       ? prisma.packageInquiry.count({
           where: {
             ...inquiryBase,
@@ -99,18 +103,20 @@ export async function GET(request: Request) {
           },
         })
       : Promise.resolve(0),
-    prisma.packageInquiry.findMany({
-      where: {
-        ...inquiryBase,
-        createdAt: {
-          gte:
-            rangeStart ??
-            startOfDay(new Date(now.getTime() - 28 * 24 * 60 * 60 * 1000)),
-        },
-      },
-      select: { createdAt: true },
-      orderBy: { createdAt: "asc" },
-    }),
+    showInquiries
+      ? prisma.packageInquiry.findMany({
+          where: {
+            ...inquiryBase,
+            createdAt: {
+              gte:
+                rangeStart ??
+                startOfDay(new Date(now.getTime() - 28 * 24 * 60 * 60 * 1000)),
+            },
+          },
+          select: { createdAt: true },
+          orderBy: { createdAt: "asc" },
+        })
+      : Promise.resolve([] as { createdAt: Date }[]),
   ]);
 
   const reviewsActive = videoReviewsActive + textReviewsActive;
@@ -165,15 +171,16 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({
-    bookingsTotal,
+    bookingsTotal: showInquiries ? bookingsTotal : 0,
     hotelsActive,
     packagesActive,
     reviewsActive,
-    bookingsDeltaPct: pctDelta(bookingsTotal, bookingsPrev),
+    bookingsDeltaPct: showInquiries ? pctDelta(bookingsTotal, bookingsPrev) : 0,
     hotelsDeltaPct: pctDelta(hotelsCurrentWindow, hotelsPrev),
     packagesDeltaPct: pctDelta(packagesCurrentWindow, packagesPrev),
     reviewsDeltaPct: pctDelta(reviewsCurrentWindow, reviewsPrev),
-    trend,
+    trend: showInquiries ? trend : [],
     range: rangeDays == null ? "all" : "30",
+    canViewInquiries: showInquiries,
   });
 }

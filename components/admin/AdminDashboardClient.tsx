@@ -27,6 +27,7 @@ type DashboardData = {
   reviewsDeltaPct: number;
   trend: TrendPoint[];
   range: "30" | "all";
+  canViewInquiries?: boolean;
 };
 
 function formatDelta(pct: number) {
@@ -229,7 +230,11 @@ const quickActions = [
   },
 ] as const;
 
-export function AdminDashboardClient() {
+export function AdminDashboardClient({
+  canViewInquiries = true,
+}: {
+  canViewInquiries?: boolean;
+}) {
   const [range, setRange] = useState<"30" | "all">("30");
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -251,6 +256,9 @@ export function AdminDashboardClient() {
       cancelled = true;
     };
   }, [range]);
+
+  const showInquiries =
+    canViewInquiries && data?.canViewInquiries !== false;
 
   return (
     <div className={adminPageClass}>
@@ -276,43 +284,57 @@ export function AdminDashboardClient() {
       </div>
 
       {/* Left focus: hero + trend. Right: compact sidebar (no extra scroll). */}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(200px,0.75fr)] lg:items-start lg:gap-4">
-        <div className="space-y-3 lg:space-y-4">
-          {/* Total Bookings hero */}
-          <div className="admin-enter relative min-h-[200px] overflow-hidden rounded-2xl border border-border shadow-[0_12px_32px_rgba(0,0,0,0.08)] md:min-h-[230px]">
-            <Image
-              src="/images/admin-dashboard-plane.jpg"
-              alt=""
-              fill
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 65vw"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-br from-charcoal/90 via-charcoal/55 to-gold-dark/35" />
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-charcoal/50 to-transparent" />
-            <div className="relative z-10 flex h-full min-h-[200px] flex-col justify-between p-5 md:min-h-[230px] md:p-6">
-              <div className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-sm">
-                Total Bookings
-              </div>
-              <div className="flex flex-wrap items-end gap-3">
-                <p className="font-display text-5xl font-semibold leading-none text-white drop-shadow md:text-6xl">
-                  {loading || !data ? "—" : data.bookingsTotal}
-                </p>
-                {!loading && data ? (
-                  <DeltaBadge pct={data.bookingsDeltaPct} onDark />
-                ) : null}
+      <div
+        className={`grid gap-3 lg:items-start lg:gap-4 ${
+          showInquiries
+            ? "lg:grid-cols-[minmax(0,1.7fr)_minmax(200px,0.75fr)]"
+            : "lg:grid-cols-1"
+        }`}
+      >
+        {showInquiries ? (
+          <div className="space-y-3 lg:space-y-4">
+            {/* Total Bookings hero */}
+            <div className="admin-enter relative min-h-[200px] overflow-hidden rounded-2xl border border-border shadow-[0_12px_32px_rgba(0,0,0,0.08)] md:min-h-[230px]">
+              <Image
+                src="/images/admin-dashboard-plane.jpg"
+                alt=""
+                fill
+                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 65vw"
+                priority
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-charcoal/90 via-charcoal/55 to-gold-dark/35" />
+              <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-charcoal/50 to-transparent" />
+              <div className="relative z-10 flex h-full min-h-[200px] flex-col justify-between p-5 md:min-h-[230px] md:p-6">
+                <div className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-sm">
+                  Total Bookings
+                </div>
+                <div className="flex flex-wrap items-end gap-3">
+                  <p className="font-display text-5xl font-semibold leading-none text-white drop-shadow md:text-6xl">
+                    {loading || !data ? "—" : data.bookingsTotal}
+                  </p>
+                  {!loading && data ? (
+                    <DeltaBadge pct={data.bookingsDeltaPct} onDark />
+                  ) : null}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Bookings trend — main focus */}
-          <div className="admin-enter admin-enter-delay-2 min-h-[280px]">
-            <BookingsTrendChart trend={data?.trend ?? []} loading={loading} />
+            {/* Bookings trend — main focus */}
+            <div className="admin-enter admin-enter-delay-2 min-h-[280px]">
+              <BookingsTrendChart trend={data?.trend ?? []} loading={loading} />
+            </div>
           </div>
-        </div>
+        ) : null}
 
         {/* Compact right column — staggered enter */}
-        <div className="space-y-3 lg:sticky lg:top-4">
+        <div
+          className={`space-y-3 ${
+            showInquiries
+              ? "lg:sticky lg:top-4"
+              : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4"
+          }`}
+        >
           <MiniStatCard
             className="admin-enter admin-enter-delay-1"
             label="Active Hotels"
@@ -341,11 +363,15 @@ export function AdminDashboardClient() {
             icon={<Star className="h-4 w-4" aria-hidden />}
           />
 
-          <div className="admin-enter admin-enter-delay-4 rounded-xl border border-border bg-gradient-to-b from-white to-cream/40 p-3.5 shadow-sm transition duration-300 hover:border-gold/30 hover:shadow-md">
+          <div
+            className={`admin-enter admin-enter-delay-4 rounded-xl border border-border bg-gradient-to-b from-white to-cream/40 p-3.5 shadow-sm transition duration-300 hover:border-gold/30 hover:shadow-md ${
+              showInquiries ? "" : "sm:col-span-2 lg:col-span-3"
+            }`}
+          >
             <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-charcoal">
               Quick Actions
             </h2>
-            <div className="mt-2.5 grid gap-2">
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
               {quickActions.map((action) => (
                 <AdminLoadingLink
                   key={action.href}

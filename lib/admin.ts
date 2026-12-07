@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, UserRole } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
@@ -6,11 +6,30 @@ import { slugify } from "@/lib/slugify";
 
 export { slugify };
 
-export async function requireAdmin() {
+export async function requireAdmin(options?: {
+  roles?: readonly (UserRole | string)[];
+}) {
   const session = await auth();
   if (!session?.user?.id) {
     redirect("/admin/login");
   }
+
+  if (options?.roles?.length) {
+    const admin = await prisma.adminUser.findFirst({
+      where: {
+        id: session.user.id,
+        deletedAt: null,
+        isActive: true,
+      },
+      select: { role: true },
+    });
+    const role = admin?.role ?? (session.user.role as UserRole | undefined);
+    if (!role || !options.roles.includes(role)) {
+      redirect("/admin");
+    }
+    session.user.role = role;
+  }
+
   return session;
 }
 

@@ -63,6 +63,30 @@ async function main() {
     },
   });
 
+  // Optional content-only admin (no Inquiries). Set EDITOR_SEED_EMAIL + EDITOR_SEED_PASSWORD.
+  const editorEmail = process.env.EDITOR_SEED_EMAIL?.trim().toLowerCase();
+  const editorPassword = process.env.EDITOR_SEED_PASSWORD;
+  if (editorEmail && editorPassword) {
+    const editorHash = await bcrypt.hash(editorPassword, 12);
+    await prisma.adminUser.upsert({
+      where: { email: editorEmail },
+      update: {
+        passwordHash: editorHash,
+        name: process.env.EDITOR_SEED_NAME?.trim() || "Content Editor",
+        role: "EDITOR",
+        isActive: true,
+        deletedAt: null,
+      },
+      create: {
+        email: editorEmail,
+        passwordHash: editorHash,
+        name: process.env.EDITOR_SEED_NAME?.trim() || "Content Editor",
+        role: "EDITOR",
+        isActive: true,
+      },
+    });
+  }
+
   const umrahPackagesRoot = await prisma.category.upsert({
     where: { slug: "umrah-packages" },
     update: {

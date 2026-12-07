@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAdminApi, jsonError } from "@/lib/admin-api-auth";
+import {
+  ADMIN_SETTINGS_ROLES,
+  jsonError,
+  requireAdminApi,
+} from "@/lib/admin-api-auth";
 
 /** Current logged-in admin profile */
 export async function GET() {
-  const { session, error } = await requireAdminApi();
+  const { session, error } = await requireAdminApi({
+    roles: ADMIN_SETTINGS_ROLES,
+  });
   if (error || !session) return error;
 
   const admin = await prisma.adminUser.findFirst({

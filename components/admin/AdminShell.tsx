@@ -20,9 +20,10 @@ import {
 import { useState, type ReactNode } from "react";
 import { AdminAsyncButton } from "@/components/admin/AdminAsyncButton";
 import { AdminConfirmProvider } from "@/components/admin/AdminConfirmDialog";
+import { canAccessSettings, canViewInquiries } from "@/lib/admin-roles";
 
 type AdminShellProps = {
-  user: { name?: string | null; email?: string | null };
+  user: { name?: string | null; email?: string | null; role?: string | null };
   children: ReactNode;
 };
 
@@ -31,7 +32,13 @@ const navItems = [
   { label: "Categories", href: "/admin/categories", icon: Tags, match: "prefix" as const },
   { label: "Hotels", href: "/admin/hotels", icon: Building2, match: "prefix" as const },
   { label: "Packages", href: "/admin/packages", icon: Package, match: "prefix" as const },
-  { label: "Inquiries", href: "/admin/inquiries", icon: MessageSquare, match: "prefix" as const },
+  {
+    label: "Inquiries",
+    href: "/admin/inquiries",
+    icon: MessageSquare,
+    match: "prefix" as const,
+    requiresInquiries: true,
+  },
   { label: "Blogs", href: "/admin/blogs", icon: Newspaper, match: "prefix" as const },
   { label: "Reviews", href: "/admin/reviews", icon: Star, match: "prefix" as const },
 ];
@@ -45,6 +52,11 @@ export function AdminShell({ user, children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const showInquiries = canViewInquiries(user.role);
+  const showSettings = canAccessSettings(user.role);
+  const visibleNav = navItems.filter(
+    (item) => !("requiresInquiries" in item && item.requiresInquiries) || showInquiries
+  );
 
   async function handleLogout() {
     try {
@@ -57,7 +69,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
 
   const navLinks = (
     <>
-      {navItems.map((item, index) => {
+      {visibleNav.map((item, index) => {
         const Icon = item.icon;
         const active = isActive(pathname, item.href, item.match);
         return (
@@ -85,21 +97,32 @@ export function AdminShell({ user, children }: AdminShellProps) {
     </>
   );
 
+  const profileBlock = showSettings ? (
+    <Link
+      href="/admin/account"
+      onClick={() => setMobileOpen(false)}
+      className="flex cursor-pointer items-center gap-2 rounded-xl px-1 py-0.5 transition hover:bg-cream"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-charcoal">
+          {user.name ?? "Admin"}
+        </p>
+        <p className="truncate text-xs text-muted">{user.email}</p>
+      </div>
+      <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+    </Link>
+  ) : (
+    <div className="px-1 py-0.5">
+      <p className="truncate text-sm font-semibold text-charcoal">
+        {user.name ?? "Admin"}
+      </p>
+      <p className="truncate text-xs text-muted">{user.email}</p>
+    </div>
+  );
+
   const logoutCard = (
     <div className="admin-enter admin-enter-delay-5 rounded-2xl border border-border bg-white p-3">
-      <Link
-        href="/admin/account"
-        onClick={() => setMobileOpen(false)}
-        className="flex cursor-pointer items-center gap-2 rounded-xl px-1 py-0.5 transition hover:bg-cream"
-      >
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-charcoal">
-            {user.name ?? "Admin"}
-          </p>
-          <p className="truncate text-xs text-muted">{user.email}</p>
-        </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
-      </Link>
+      {profileBlock}
       <AdminAsyncButton
         onClick={handleLogout}
         pendingLabel="Signing out…"
