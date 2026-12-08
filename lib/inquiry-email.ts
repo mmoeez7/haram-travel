@@ -85,10 +85,11 @@ function buildBodies(payload: InquiryEmailPayload) {
   return { text, html };
 }
 
-function getSmtpConfig() {
+export function getSmtpConfig() {
   const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
+  // Gmail App Passwords are often copied with spaces — strip them.
+  const pass = process.env.SMTP_PASS?.replace(/\s+/g, "").trim();
   if (!host || !user || !pass) return null;
 
   const port = Number(process.env.SMTP_PORT || 465);
@@ -98,6 +99,16 @@ function getSmtpConfig() {
     port === 465;
 
   return { host, port, secure, user, pass };
+}
+
+export function getInquiryNotifyAddresses(smtpUser: string) {
+  const from =
+    process.env.INQUIRY_NOTIFY_FROM?.trim() ||
+    `Haram Travel <${smtpUser}>`;
+  const to =
+    process.env.INQUIRY_NOTIFY_TO?.trim() ||
+    "enquiriesharamtravel@gmail.com";
+  return { from, to };
 }
 
 /**
@@ -116,12 +127,7 @@ export async function sendInquiryNotificationEmail(
     return;
   }
 
-  const from =
-    process.env.INQUIRY_NOTIFY_FROM?.trim() ||
-    `Haram Travel <${smtp.user}>`;
-  const to =
-    process.env.INQUIRY_NOTIFY_TO?.trim() ||
-    "enquiriesharamtravel@gmail.com";
+  const { from, to } = getInquiryNotifyAddresses(smtp.user);
   const { text, html } = buildBodies(payload);
 
   try {
@@ -147,6 +153,21 @@ export async function sendInquiryNotificationEmail(
       html,
     });
   } catch (err) {
-    console.error("[inquiry-email] Failed to send notification:", err);
+    const e = err as {
+      code?: string;
+      responseCode?: number;
+      response?: string;
+      message?: string;
+    };
+    console.error("[inquiry-email] Failed to send notification:", {
+      code: e.code,
+      responseCode: e.responseCode,
+      response: e.response,
+      message: e.message,
+      host: smtp.host,
+      port: smtp.port,
+      user: smtp.user,
+      to,
+    });
   }
 }

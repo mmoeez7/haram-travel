@@ -40,6 +40,15 @@ const handle = app.getRequestHandler();
 app
   .prepare()
   .then(() => {
+    const smtpReady = Boolean(
+      process.env.SMTP_HOST?.trim() &&
+        process.env.SMTP_USER?.trim() &&
+        process.env.SMTP_PASS?.trim()
+    );
+    console.log(
+      `[smtp] env ${smtpReady ? "ready" : "MISSING"} host=${process.env.SMTP_HOST || "-"} user=${process.env.SMTP_USER || "-"} to=${process.env.INQUIRY_NOTIFY_TO || "-"}`
+    );
+
     createServer((req, res) => {
       const parsedUrl = parse(req.url, true);
       handle(req, res, parsedUrl);

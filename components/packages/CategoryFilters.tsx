@@ -8,7 +8,7 @@ const filterHrefs: Record<string, string> = {
   december: "/december-umrah-packages",
   february: "/february-umrah-package",
   ramadan: "/ramadan-umrah-packages",
-  luxury: "/umrah-packages#5-star",
+  luxury: "/5-star-umrah-packages/",
 };
 
 export function CategoryFilters({ active = "all" }: { active?: string }) {
