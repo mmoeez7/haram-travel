@@ -131,10 +131,22 @@ export async function sendInquiryNotificationEmail(
 ): Promise<InquiryEmailResult> {
   const smtp = getSmtpConfig();
   if (!smtp) {
+    const present = {
+      SMTP_HOST: Boolean(runtimeEnv("SMTP_HOST")),
+      SMTP_USER: Boolean(runtimeEnv("SMTP_USER")),
+      SMTP_PASS: Boolean(runtimeEnv("SMTP_PASS")),
+    };
     console.warn(
-      "[inquiry-email] SMTP_HOST/SMTP_USER/SMTP_PASS not set; skipping notification email."
+      "[inquiry-email] SMTP_HOST/SMTP_USER/SMTP_PASS not set; skipping notification email.",
+      present
     );
-    return { sent: false, error: "SMTP env missing" };
+    return {
+      sent: false,
+      error: `SMTP env missing (${Object.entries(present)
+        .filter(([, ok]) => !ok)
+        .map(([k]) => k)
+        .join(", ") || "unknown"})`,
+    };
   }
 
   const { from, to } = getInquiryNotifyAddresses(smtp.user);
