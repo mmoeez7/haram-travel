@@ -2,6 +2,7 @@ import "server-only";
 
 import nodemailer from "nodemailer";
 import { inquirySourceBadgeLabel } from "@/lib/package-inquiry";
+import { runtimeEnv } from "@/lib/runtime-env";
 
 export type InquiryEmailPayload = {
   name: string;
@@ -86,23 +87,22 @@ function buildBodies(payload: InquiryEmailPayload) {
 }
 
 export function getSmtpConfig() {
-  const host = process.env.SMTP_HOST?.trim();
-  const user = process.env.SMTP_USER?.trim();
+  const host = runtimeEnv("SMTP_HOST");
+  const user = runtimeEnv("SMTP_USER");
   // Gmail App Passwords are often copied with spaces — strip them.
-  const pass = process.env.SMTP_PASS?.replace(/\s+/g, "").trim();
+  const pass = runtimeEnv("SMTP_PASS")?.replace(/\s+/g, "");
   if (!host || !user || !pass) return null;
 
-  const port = Number(process.env.SMTP_PORT || 465);
+  const port = Number(runtimeEnv("SMTP_PORT") || 465);
+  const secureRaw = runtimeEnv("SMTP_SECURE");
   const secure =
-    process.env.SMTP_SECURE?.trim() === "true" ||
-    process.env.SMTP_SECURE?.trim() === "1" ||
-    port === 465;
+    secureRaw === "true" || secureRaw === "1" || port === 465;
 
   return { host, port, secure, user, pass };
 }
 
 export function getInquiryNotifyAddresses(smtpUser: string) {
-  const rawFrom = process.env.INQUIRY_NOTIFY_FROM?.trim();
+  const rawFrom = runtimeEnv("INQUIRY_NOTIFY_FROM");
   let from = `Haram Travel <${smtpUser}>`;
   if (rawFrom) {
     // Accept bare email or already-formatted "Name <email>"
@@ -112,9 +112,7 @@ export function getInquiryNotifyAddresses(smtpUser: string) {
         ? `Haram Travel <${rawFrom}>`
         : `Haram Travel <${smtpUser}>`;
   }
-  const to =
-    process.env.INQUIRY_NOTIFY_TO?.trim() ||
-    "enquiriesharamtravel@gmail.com";
+  const to = runtimeEnv("INQUIRY_NOTIFY_TO") || "enquiriesharamtravel@gmail.com";
   return { from, to };
 }
 

@@ -5,6 +5,7 @@ import {
   getInquiryNotifyAddresses,
   getSmtpConfig,
 } from "@/lib/inquiry-email";
+import { runtimeEnv } from "@/lib/runtime-env";
 
 /**
  * SUPER_ADMIN / ADMIN only — verifies SMTP + sends one test message.
@@ -22,11 +23,11 @@ export async function POST() {
         error:
           "SMTP_HOST / SMTP_USER / SMTP_PASS missing in process env. Save cPanel env vars and Restart the Node.js app.",
         present: {
-          SMTP_HOST: Boolean(process.env.SMTP_HOST?.trim()),
-          SMTP_USER: Boolean(process.env.SMTP_USER?.trim()),
-          SMTP_PASS: Boolean(process.env.SMTP_PASS?.trim()),
-          SMTP_PORT: process.env.SMTP_PORT ?? null,
-          INQUIRY_NOTIFY_TO: process.env.INQUIRY_NOTIFY_TO ?? null,
+          SMTP_HOST: Boolean(runtimeEnv("SMTP_HOST")),
+          SMTP_USER: Boolean(runtimeEnv("SMTP_USER")),
+          SMTP_PASS: Boolean(runtimeEnv("SMTP_PASS")),
+          SMTP_PORT: runtimeEnv("SMTP_PORT") ?? null,
+          INQUIRY_NOTIFY_TO: runtimeEnv("INQUIRY_NOTIFY_TO") ?? null,
         },
       },
       { status: 400 }
