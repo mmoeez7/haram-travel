@@ -20,7 +20,11 @@ function loadEnvFile(filePath) {
     const eq = line.indexOf("=");
     if (eq <= 0) continue;
     const key = line.slice(0, eq).trim();
-    if (!key || process.env[key] != null) continue;
+    if (!key) continue;
+    // Allow file to fill empty panel values
+    if (process.env[key] != null && String(process.env[key]).trim() !== "") {
+      continue;
+    }
     let value = line.slice(eq + 1).trim();
     if (
       (value.startsWith('"') && value.endsWith('"')) ||
@@ -32,9 +36,20 @@ function loadEnvFile(filePath) {
   }
 }
 
-loadEnvFile(path.join(__dirname, ".env.production"));
-loadEnvFile(path.join(__dirname, ".env.local"));
-loadEnvFile(path.join(__dirname, ".env"));
+const envRoots = [
+  __dirname,
+  process.cwd(),
+  path.join(process.cwd(), "haram-travel-main"),
+  path.join(__dirname, ".."),
+];
+for (const root of envRoots) {
+  loadEnvFile(path.join(root, ".env.production"));
+  loadEnvFile(path.join(root, ".env.local"));
+  loadEnvFile(path.join(root, ".env"));
+}
+console.log(
+  `[smtp] cwd=${process.cwd()} __dirname=${__dirname} SMTP_HOST=${process.env.SMTP_HOST ? "set" : "missing"}`
+);
 
 const { createServer } = require("http");
 const { parse } = require("url");

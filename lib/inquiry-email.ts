@@ -2,7 +2,7 @@ import "server-only";
 
 import nodemailer from "nodemailer";
 import { inquirySourceBadgeLabel } from "@/lib/package-inquiry";
-import { runtimeEnv } from "@/lib/runtime-env";
+import { runtimeEnv, smtpEnvDebug } from "@/lib/runtime-env";
 
 export type InquiryEmailPayload = {
   name: string;
@@ -131,21 +131,23 @@ export async function sendInquiryNotificationEmail(
 ): Promise<InquiryEmailResult> {
   const smtp = getSmtpConfig();
   if (!smtp) {
-    const present = {
-      SMTP_HOST: Boolean(runtimeEnv("SMTP_HOST")),
-      SMTP_USER: Boolean(runtimeEnv("SMTP_USER")),
-      SMTP_PASS: Boolean(runtimeEnv("SMTP_PASS")),
-    };
+    const debug = smtpEnvDebug();
     console.warn(
       "[inquiry-email] SMTP_HOST/SMTP_USER/SMTP_PASS not set; skipping notification email.",
-      present
+      debug
     );
+    const missing = (
+      [
+        ["SMTP_HOST", debug.SMTP_HOST],
+        ["SMTP_USER", debug.SMTP_USER],
+        ["SMTP_PASS", debug.SMTP_PASS],
+      ] as const
+    )
+      .filter(([, ok]) => !ok)
+      .map(([k]) => k);
     return {
       sent: false,
-      error: `SMTP env missing (${Object.entries(present)
-        .filter(([, ok]) => !ok)
-        .map(([k]) => k)
-        .join(", ") || "unknown"})`,
+      error: `SMTP env missing (${missing.join(", ") || "unknown"}); cwd=${debug.cwd}; envFile=${debug.envFile ?? "not found"}`,
     };
   }
 
