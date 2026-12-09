@@ -96,7 +96,7 @@ export async function POST(request: Request) {
       },
     });
 
-    await sendInquiryNotificationEmail({
+    const email = await sendInquiryNotificationEmail({
       name: data.name,
       email: data.email.toLowerCase(),
       phone: data.phone,
@@ -105,7 +105,10 @@ export async function POST(request: Request) {
       source: "CONTACT",
     });
 
-    return NextResponse.json({ ok: true }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, emailSent: email.sent, emailError: email.error ?? null },
+      { status: 201 }
+    );
   }
 
   if (bodyType === "popup") {
@@ -132,7 +135,7 @@ export async function POST(request: Request) {
       },
     });
 
-    await sendInquiryNotificationEmail({
+    const email = await sendInquiryNotificationEmail({
       name: data.name,
       email: data.email.toLowerCase(),
       phone: data.phone,
@@ -141,7 +144,10 @@ export async function POST(request: Request) {
       source: "POPUP",
     });
 
-    return NextResponse.json({ ok: true }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, emailSent: email.sent, emailError: email.error ?? null },
+      { status: 201 }
+    );
   }
 
   if (bodyType === "hero") {
@@ -170,7 +176,7 @@ export async function POST(request: Request) {
       },
     });
 
-    await sendInquiryNotificationEmail({
+    const email = await sendInquiryNotificationEmail({
       name: data.name,
       email: data.email.toLowerCase(),
       phone: data.phone,
@@ -180,7 +186,10 @@ export async function POST(request: Request) {
       source: "HERO",
     });
 
-    return NextResponse.json({ ok: true }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, emailSent: email.sent, emailError: email.error ?? null },
+      { status: 201 }
+    );
   }
 
   const parsed = packageInquirySchema.safeParse(body);
@@ -210,7 +219,7 @@ export async function POST(request: Request) {
     },
   });
 
-  await sendInquiryNotificationEmail({
+  const email = await sendInquiryNotificationEmail({
     name: data.name,
     email: data.email.toLowerCase(),
     phone: data.phone,
@@ -223,5 +232,8 @@ export async function POST(request: Request) {
     source: "HOME_MATCHER",
   });
 
-  return NextResponse.json({ ok: true }, { status: 201 });
+  return NextResponse.json(
+    { ok: true, emailSent: email.sent, emailError: email.error ?? null },
+    { status: 201 }
+  );
 }

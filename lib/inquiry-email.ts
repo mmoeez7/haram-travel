@@ -102,29 +102,41 @@ export function getSmtpConfig() {
 }
 
 export function getInquiryNotifyAddresses(smtpUser: string) {
-  const from =
-    process.env.INQUIRY_NOTIFY_FROM?.trim() ||
-    `Haram Travel <${smtpUser}>`;
+  const rawFrom = process.env.INQUIRY_NOTIFY_FROM?.trim();
+  let from = `Haram Travel <${smtpUser}>`;
+  if (rawFrom) {
+    // Accept bare email or already-formatted "Name <email>"
+    from = rawFrom.includes("<")
+      ? rawFrom
+      : rawFrom.includes("@")
+        ? `Haram Travel <${rawFrom}>`
+        : `Haram Travel <${smtpUser}>`;
+  }
   const to =
     process.env.INQUIRY_NOTIFY_TO?.trim() ||
     "enquiriesharamtravel@gmail.com";
   return { from, to };
 }
 
+export type InquiryEmailResult = {
+  sent: boolean;
+  error?: string;
+};
+
 /**
- * Best-effort notify via Namecheap SMTP + Nodemailer.
+ * Best-effort notify via SMTP + Nodemailer.
  * Delivers to INQUIRY_NOTIFY_TO (default: enquiriesharamtravel@gmail.com).
  * Never throws — inquiry DB save must still succeed.
  */
 export async function sendInquiryNotificationEmail(
   payload: InquiryEmailPayload
-): Promise<void> {
+): Promise<InquiryEmailResult> {
   const smtp = getSmtpConfig();
   if (!smtp) {
     console.warn(
       "[inquiry-email] SMTP_HOST/SMTP_USER/SMTP_PASS not set; skipping notification email."
     );
-    return;
+    return { sent: false, error: "SMTP env missing" };
   }
 
   const { from, to } = getInquiryNotifyAddresses(smtp.user);
@@ -152,6 +164,7 @@ export async function sendInquiryNotificationEmail(
       text,
       html,
     });
+    return { sent: true };
   } catch (err) {
     const e = err as {
       code?: string;
@@ -169,5 +182,9 @@ export async function sendInquiryNotificationEmail(
       user: smtp.user,
       to,
     });
+    return {
+      sent: false,
+      error: e.message || e.code || "SMTP send failed",
+    };
   }
 }
