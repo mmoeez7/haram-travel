@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
   ChevronRight,
+  Home,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -29,6 +30,7 @@ type AdminShellProps = {
 
 const navItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard, match: "exact" as const },
+  { label: "Home Page", href: "/admin/home", icon: Home, match: "prefix" as const },
   { label: "Categories", href: "/admin/categories", icon: Tags, match: "prefix" as const },
   { label: "Hotels", href: "/admin/hotels", icon: Building2, match: "prefix" as const },
   { label: "Packages", href: "/admin/packages", icon: Package, match: "prefix" as const },

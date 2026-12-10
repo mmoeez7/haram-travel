@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { createMetadata } from "@/lib/seo";
+import { getHomeContent } from "@/lib/home-content";
 import { Hero } from "@/components/home/Hero";
 import { FeaturedPackagesSection } from "@/components/home/FeaturedPackagesSection";
 import { WhyUs } from "@/components/home/WhyUs";
 import { Steps } from "@/components/home/Steps";
 import { SeoContent } from "@/components/content/SeoContent";
-import { HOME_SEO_HTML } from "@/content/home-seo";
 import { Testimonials } from "@/components/home/Testimonials";
 import { VideoReviews } from "@/components/home/VideoReviews";
 import { FAQ } from "@/components/home/FAQ";
@@ -24,12 +24,14 @@ const PackageMatcher = dynamic(
   }
 );
 
-export const metadata = createMetadata({
-  title: "Cheap Umrah Packages UK 2027 | Affordable Umrah Packages from UK",
-  description:
-    "Find cheap Umrah Packages and Cheap Umrah Packages UK 2027. Book your Affordable Umrah Package UK and Affordable Umrah Packages from UK for a budget-friendly pilgrimage.",
-  path: "/",
-});
+export async function generateMetadata() {
+  const content = await getHomeContent();
+  return createMetadata({
+    title: content.metaTitle,
+    description: content.metaDescription,
+    path: "/",
+  });
+}
 
 function SectionFallback({ className = "h-48" }: { className?: string }) {
   return (
@@ -39,20 +41,22 @@ function SectionFallback({ className = "h-48" }: { className?: string }) {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const content = await getHomeContent();
+
   return (
     <>
-      <Hero />
+      <Hero content={content.hero} />
       <Suspense fallback={<SectionFallback className="h-72" />}>
-        <FeaturedPackagesSection />
+        <FeaturedPackagesSection heading={content.featured} />
       </Suspense>
       <PackageMatcher />
-      <WhyUs />
-      <Steps />
+      <WhyUs content={content.whyUs} />
+      <Steps content={content.steps} />
       {/* Mobile: SEO after video reviews. Desktop: SEO before testimonials. */}
       <div className="flex flex-col">
         <div className="order-3 md:order-1">
-          <SeoContent html={HOME_SEO_HTML} />
+          <SeoContent html={content.seoHtml} />
         </div>
         <div className="order-1 md:order-2">
           <Suspense fallback={<SectionFallback />}>
@@ -65,7 +69,7 @@ export default function HomePage() {
           </Suspense>
         </div>
       </div>
-      <FAQ />
+      <FAQ content={content.faq} />
       <Suspense fallback={<SectionFallback />}>
         <BlogGuides />
       </Suspense>

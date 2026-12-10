@@ -174,6 +174,9 @@ export function AdminFormSkeleton({ fields = 8 }: { fields?: number }) {
 export const adminInputClass =
   "mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2 text-sm text-ink outline-none ring-gold focus:ring-2";
 
+export const adminTextareaClass =
+  "mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2 text-sm text-ink outline-none ring-gold focus:ring-2";
+
 /** Uses `.admin-select` in globals.css for a padded chevron icon */
 export const adminSelectClass =
   "admin-select mt-1 w-full rounded-xl border border-border px-3.5 py-2 text-sm text-ink outline-none ring-gold focus:ring-2";

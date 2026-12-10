@@ -8,17 +8,21 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { CategoryFilters } from "@/components/packages/CategoryFilters";
 import { PackageCarousel } from "@/components/packages/PackageCarousel";
+import type { HomeContent } from "@/lib/home-content-shared";
+import { DEFAULT_HOME_CONTENT } from "@/lib/home-content-shared";
 
 type FeaturedPackagesProps = {
   threeStar: PackageItem[];
   fourStar: PackageItem[];
   fiveStar: PackageItem[];
+  heading?: HomeContent["featured"];
 };
 
 export function FeaturedPackages({
   threeStar,
   fourStar,
   fiveStar,
+  heading = DEFAULT_HOME_CONTENT.featured,
 }: FeaturedPackagesProps) {
   const groups = [
     {
@@ -54,9 +58,9 @@ export function FeaturedPackages({
     <section id="packages" className="bg-cream pt-6 pb-12 md:pt-12 md:pb-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Handcrafted Itineraries"
-          title="Featured Umrah Packages 2027"
-          description="Every Package includes return UK flights, handpicked hotels, full Saudi Umrah visa handling, and private ground transport"
+          eyebrow={heading.eyebrow}
+          title={heading.title}
+          description={heading.description}
         />
         <Reveal delay={100}>
           <CategoryFilters active="all" />

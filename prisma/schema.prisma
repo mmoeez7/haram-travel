@@ -333,3 +333,15 @@ model AdminAuditLog {
   @@index([entityType, entityId])
   @@map("admin_audit_logs")
 }
+
+/** Singleton CMS rows (id = "home", etc). */
+model SitePage {
+  id              String   @id
+  metaTitle       String?  @map("meta_title")
+  metaDescription String?  @map("meta_description") @db.Text
+  content         Json     @default("{}")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("site_pages")
+}
